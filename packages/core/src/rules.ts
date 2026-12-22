@@ -57,7 +57,7 @@ export const RULES: readonly Rule[] = [
     nistControls: ['AC-6'],
     lgpdArticles: ['Art. 46'],
     remediation:
-      'Troque Owner/Editor por papéis específicos do serviço usado. Mantenha no máximo duas pessoas com Owner, para emergência.',
+      'Troque Owner/Editor por papéis específicos do serviço usado. Mantenha uma ou duas pessoas com Owner, para emergência. Se você é o único Owner, não remova o seu: perderia o controle do projeto.',
     match: (inventory) => broadGrants(inventory, (g) => HUMAN.has(g.memberType)),
   },
   {

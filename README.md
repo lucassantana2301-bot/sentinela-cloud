@@ -43,6 +43,25 @@ npm run sentinela -- varrer --demo
 
 Varra só projetos seus ou com autorização de quem responde por eles.
 
+### No Cloud Shell
+
+É o caminho mais simples: o [Cloud Shell](https://shell.cloud.google.com) já tem a sua credencial, sem login extra.
+Depois do `npm ci` e do `npm run build`:
+
+```bash
+export PROJETO=SEU_PROJETO
+```
+
+```bash
+gcloud services enable cloudasset.googleapis.com cloudresourcemanager.googleapis.com --project "$PROJETO"
+```
+
+```bash
+GOOGLE_CLOUD_QUOTA_PROJECT="$PROJETO" npm run sentinela -- varrer --projeto "$PROJETO"
+```
+
+### No seu computador
+
 1. Entre com a sua conta. Não crie chave JSON de conta de serviço.
 
    ```bash
