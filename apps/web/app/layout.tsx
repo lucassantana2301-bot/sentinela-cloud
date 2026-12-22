@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: 'Painel de segurança em nuvem: o que está exposto, o que corrigir primeiro e como.',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, colorScheme: 'light dark' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, colorScheme: 'dark' };
 
 export default function RootLayout({ children }: { readonly children: ReactNode }) {
   return (

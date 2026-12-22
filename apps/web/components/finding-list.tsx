@@ -15,7 +15,7 @@ export function FindingList({ findings, warnings }: Props) {
   const visible = filter === null ? findings : findings.filter((f) => f.severity === filter);
 
   return (
-    <section aria-labelledby="fix-title">
+    <section aria-labelledby="fix-title" className="fix">
       <h2 id="fix-title">O que corrigir primeiro</h2>
       {warnings.length > 0 && (
         <details className="warnings">

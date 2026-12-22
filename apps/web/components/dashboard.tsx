@@ -42,6 +42,9 @@ export function Dashboard({ demo }: { readonly demo: readonly ScanResult[] }) {
                   <small> de 100</small>
                 </span>
               </h1>
+              <div className="meter" aria-hidden="true">
+                <i style={{ width: `${view.score}%` }} />
+              </div>
               <p className="verdict">
                 <strong>{POSTURE_LABEL[view.posture]}.</strong> {view.verdict}
               </p>
@@ -62,8 +65,8 @@ export function Dashboard({ demo }: { readonly demo: readonly ScanResult[] }) {
         </div>
       </header>
       <main className="wrap body-grid">
-        <FindingList key={scan.scanId} findings={scan.findings} warnings={scan.inventory.warnings} />
         <HistoryChart scans={scans} selectedId={scan.scanId} onSelect={setSelectedId} />
+        <FindingList key={scan.scanId} findings={scan.findings} warnings={scan.inventory.warnings} />
       </main>
       <footer className="wrap foot">
         <p>
