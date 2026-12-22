@@ -13,11 +13,13 @@
   "scripts": {
     "build": "tsc -b",
     "clean": "tsc -b --clean",
-    "typecheck": "tsc -b && tsc -p tsconfig.test.json",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json && tsc -p apps/web",
     "lint": "eslint .",
     "test": "tsc -b && vitest run",
     "check": "npm run typecheck && npm run lint && npm test",
-    "sentinela": "node apps/cli/dist/main.js"
+    "sentinela": "node apps/cli/dist/main.js",
+    "web": "npm run build && npm run dev -w @sentinela/web",
+    "web:build": "npm run build && npm run build -w @sentinela/web"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

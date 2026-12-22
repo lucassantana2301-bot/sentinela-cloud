@@ -25,6 +25,24 @@ npm run sentinela -- varrer --demo
   NIST AC-3, SC-28 · LGPD Art. 46, Art. 48
 ```
 
+## Painel web
+
+Mostra a pontuação do projeto, a evolução entre varreduras e o que corrigir primeiro. Abre com uma loja inventada.
+
+```bash
+npm run web
+```
+
+Acesse http://localhost:3000. Para ver o seu projeto, gere a varredura em JSON e use **Abrir minha varredura**.
+Abra vários arquivos do mesmo projeto de uma vez para ver a evolução.
+
+```bash
+npm run -s sentinela -- varrer --projeto SEU_PROJETO --formato json --saida achados-hoje.json
+```
+
+O arquivo é lido só no navegador; o painel não envia nada. Ele é um site estático: `npm run web:build` gera
+a pasta `apps/web/out`, que pode ser hospedada em qualquer lugar. Numa subpasta, defina `SENTINELA_BASE_PATH=/subpasta`.
+
 ## O que verifica
 
 | Regra | Achado | Gravidade | NIST |
@@ -154,6 +172,7 @@ terraform -chdir=infra/demo destroy -var project_id=SEU_PROJETO -var confirm_vul
 packages/core          modelo comum, regras e exportação; não conhece nenhuma nuvem
 packages/provider-gcp  lê o Google Cloud e traduz para o modelo comum
 apps/cli               linha de comando
+apps/web               painel em Next.js, estático
 bigquery/              esquema da tabela e views do painel
 infra/demo             ambiente vulnerável em Terraform
 ```
@@ -164,5 +183,5 @@ As regras ficam no núcleo e valem para qualquer nuvem. Para incluir a AWS, bast
 
 - [x] 1. Google Cloud, CLI, BigQuery
 - [ ] 2. AWS
-- [ ] 3. Painel web em Next.js
+- [x] 3. Painel web em Next.js
 - [ ] 4. Relatório em PDF para gestores

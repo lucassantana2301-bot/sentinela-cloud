@@ -25,6 +25,10 @@ jobs:
       - run: npm audit --audit-level=high
       - name: Varredura de demonstração
         run: npm run -s sentinela -- varrer --demo
+      - name: Painel web
+        run: npm run web:build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
 
   secrets:
     runs-on: ubuntu-latest

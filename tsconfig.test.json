@@ -7,5 +7,5 @@
     "noEmit": true,
     "resolveJsonModule": true
   },
-  "include": ["packages/*/test/**/*.ts", "apps/*/test/**/*.ts", "vitest.config.ts"]
+  "include": ["packages/*/test/**/*.ts", "apps/cli/test/**/*.ts", "vitest.config.ts"]
 }
