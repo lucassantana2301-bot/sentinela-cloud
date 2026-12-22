@@ -1,0 +1,28 @@
+[
+  { "name": "scan_id", "type": "STRING", "mode": "REQUIRED", "description": "Identificador da varredura" },
+  { "name": "scanned_at", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "Quando a varredura rodou" },
+  { "name": "provider", "type": "STRING", "mode": "REQUIRED", "description": "gcp ou aws" },
+  { "name": "scope", "type": "STRING", "mode": "REQUIRED", "description": "Projeto ou conta verificada" },
+  { "name": "warnings", "type": "STRING", "mode": "REPEATED", "description": "Recursos que não puderam ser lidos" },
+  {
+    "name": "findings",
+    "type": "RECORD",
+    "mode": "REPEATED",
+    "description": "Vazio quando a varredura não achou problemas",
+    "fields": [
+      { "name": "finding_id", "type": "STRING", "mode": "REQUIRED", "description": "Estável entre varreduras" },
+      { "name": "rule_id", "type": "STRING", "mode": "REQUIRED" },
+      { "name": "title", "type": "STRING", "mode": "REQUIRED" },
+      { "name": "severity", "type": "STRING", "mode": "REQUIRED", "description": "critica, alta, media ou baixa" },
+      { "name": "severity_rank", "type": "INTEGER", "mode": "REQUIRED", "description": "4 = crítica, 1 = baixa" },
+      { "name": "resource_kind", "type": "STRING", "mode": "REQUIRED" },
+      { "name": "resource_id", "type": "STRING", "mode": "REQUIRED" },
+      { "name": "resource_name", "type": "STRING", "mode": "REQUIRED" },
+      { "name": "location", "type": "STRING", "mode": "NULLABLE" },
+      { "name": "detail", "type": "STRING", "mode": "REQUIRED" },
+      { "name": "nist_controls", "type": "STRING", "mode": "REPEATED" },
+      { "name": "lgpd_articles", "type": "STRING", "mode": "REPEATED" },
+      { "name": "remediation", "type": "STRING", "mode": "REQUIRED" }
+    ]
+  }
+]

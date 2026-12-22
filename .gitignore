@@ -1,0 +1,26 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Segredos: nunca versionar credenciais
+.env
+.env.*
+!.env.example
+*-key.json
+service-account*.json
+credentials*.json
+application_default_credentials.json
+
+# Resultados de varredura mostram onde atacar o ambiente: não versionar
+/resultados/
+*.ndjson
+achados*.json
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log

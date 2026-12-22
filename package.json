@@ -1,0 +1,30 @@
+{
+  "name": "sentinela-cloud",
+  "private": true,
+  "type": "module",
+  "description": "Scanner de postura de segurança em nuvem, em português.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json",
+    "lint": "eslint .",
+    "test": "tsc -b && vitest run",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "sentinela": "node apps/cli/dist/main.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

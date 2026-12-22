@@ -1,0 +1,17 @@
+{
+  "name": "@sentinela/provider-gcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@sentinela/core": "0.1.0",
+    "google-auth-library": "^11.4.1",
+    "zod": "^4.6.7"
+  }
+}

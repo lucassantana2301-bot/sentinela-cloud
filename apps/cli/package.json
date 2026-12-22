@@ -1,0 +1,13 @@
+{
+  "name": "@sentinela/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "sentinela": "./dist/main.js"
+  },
+  "dependencies": {
+    "@sentinela/core": "0.1.0",
+    "@sentinela/provider-gcp": "0.1.0"
+  }
+}
