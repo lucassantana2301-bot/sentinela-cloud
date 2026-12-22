@@ -73,6 +73,16 @@ describe('tradução dos recursos', () => {
     expect(memberType('principalSet://iam.googleapis.com/x')).toBe('other');
   });
 
+  it('não acusa a conta interna do Google, que tem Editor por padrão', async () => {
+    const agent = 'serviceAccount:123456789012@cloudservices.gserviceaccount.com';
+    expect(memberType(agent)).toBe('provider-managed');
+    const inventory = await collectGcpInventory(
+      client(() => ({}), { bindings: [{ role: 'roles/editor', members: [agent] }] }),
+      PROJECT,
+    );
+    expect(evaluate(inventory).map((f) => f.ruleId)).toEqual(['SEN-LOG-001']);
+  });
+
   it('ignora conta excluída que ainda aparece na política', () => {
     const policy = policySchema.parse({
       bindings: [{ role: 'roles/owner', members: ['deleted:user:a@example.com?uid=1', 'user:b@example.com'] }],

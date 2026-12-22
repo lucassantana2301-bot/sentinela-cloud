@@ -16,6 +16,8 @@ import { bucketSchema, firewallSchema, instanceSchema } from './schemas.js';
 const BROAD_ROLES = new Set(['roles/owner', 'roles/editor']);
 const PUBLIC_MEMBERS = new Set(['allUsers', 'allAuthenticatedUsers']);
 const DEFAULT_SERVICE_ACCOUNT = /^\d+-compute@developer\.gserviceaccount\.com$|@appspot\.gserviceaccount\.com$/;
+/** Agente de serviço das APIs do Google: nasce com Editor, e o Google orienta a não remover. */
+const GOOGLE_APIS_SERVICE_AGENT = /^\d+@cloudservices\.gserviceaccount\.com$/;
 
 export function projectRef(projectId: string): ResourceRef {
   return {
@@ -42,6 +44,7 @@ export function memberType(member: string): MemberType {
     case 'domain':
       return prefix;
     case 'serviceAccount':
+      if (GOOGLE_APIS_SERVICE_AGENT.test(value)) return 'provider-managed';
       return DEFAULT_SERVICE_ACCOUNT.test(value) ? 'default-service-account' : 'service-account';
     default:
       return 'other';

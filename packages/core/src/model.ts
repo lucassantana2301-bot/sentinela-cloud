@@ -22,6 +22,8 @@ export type MemberType =
   | 'domain'
   | 'service-account'
   | 'default-service-account'
+  /** Conta interna que o próprio provedor criou e usa. Tirar o acesso dela pode quebrar o ambiente. */
+  | 'provider-managed'
   | 'public'
   | 'other';
 
