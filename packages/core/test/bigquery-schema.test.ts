@@ -26,6 +26,7 @@ it('o esquema do BigQuery acompanha a linha exportada', () => {
         nistControls: ['AC-3'], lgpdArticles: ['Art. 46'],
       },
     ],
+    attackPaths: [],
   };
   const row = toBigQueryRow(result);
   expect(Object.keys(row).sort()).toEqual(names(schema));

@@ -29,6 +29,11 @@ export interface Finding {
   readonly nistControls: readonly string[];
   readonly lgpdArticles: readonly string[];
   readonly remediation: string;
+  /**
+   * O que a falha deixa aberto, um item por porta, permissão ou pessoa. O ID não muda quando ela piora;
+   * um item a mais aqui é o que mostra a piora. Ausente quando a falha não tem partes.
+   */
+  readonly exposes?: readonly string[];
 }
 
 export interface SeveritySummary {

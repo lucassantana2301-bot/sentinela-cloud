@@ -1,11 +1,13 @@
 import type { Finding, Severity } from './finding.js';
 import { SEVERITY_RANK } from './finding.js';
 import type { Inventory } from './model.js';
+import type { AttackPath } from './paths.js';
 
 export interface ScanResult {
   readonly scanId: string;
-  readonly inventory: Pick<Inventory, 'provider' | 'scope' | 'collectedAt' | 'warnings'>;
+  readonly inventory: Pick<Inventory, 'provider' | 'scope' | 'collectedAt' | 'warnings' | 'unread'>;
   readonly findings: readonly Finding[];
+  readonly attackPaths: readonly AttackPath[];
 }
 
 export interface BigQueryFinding {
