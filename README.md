@@ -7,7 +7,9 @@ O código só faz consultas: não altera nada no projeto verificado.
 
 > **Ainda não foi testado numa conta real do Google.** Os testes usam respostas montadas à mão. Veja os [limites](#limites).
 
-![Painel do Sentinela com a loja de demonstração: a nota, as falhas por gravidade e, em 3D sobre as nuvens, um caminho da internet até o projeto](docs/imagens/painel.jpg)
+**[Teste no navegador, sem instalar nada](https://lucassantana2301-bot.github.io/sentinela-cloud/)**: a demonstração usa uma loja inventada.
+
+[![Painel do Sentinela com a loja de demonstração: a nota, as falhas por gravidade e, em 3D sobre as nuvens, um caminho da internet até o projeto](docs/imagens/painel.jpg)](https://lucassantana2301-bot.github.io/sentinela-cloud/)
 
 ## Ver a demonstração
 
