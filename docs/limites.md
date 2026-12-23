@@ -185,6 +185,8 @@ verificado: reprova o `--falhar-em`, e um achado que some por causa disso não a
 
 - A versão 2 **ainda não foi testada numa conta real do Google**. Os testes usam respostas montadas à mão.
 - Os comandos de conserto, as consultas do BigQuery e as de [deteccao.md](deteccao.md) também não foram executados numa conta real.
+- **Painel idêntico a cada montagem.** O programa sai igual byte a byte. O painel saiu igual em todas as montagens feitas à mão, mas
+  diferiu uma vez no GitHub, e a causa não foi achada. A conferência compara duas montagens e mostra o arquivo que mudar.
 - Os poderes de cada papel do Google vêm de resumo de busca da documentação oficial.
 - A relação com o NIST e a LGPD é orientação técnica. Não é parecer jurídico nem certificação.
 - A pontuação é um critério próprio. Serve para comparar o projeto com ele mesmo, não para dizer que está seguro.

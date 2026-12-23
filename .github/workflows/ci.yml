@@ -204,4 +204,13 @@ jobs:
           for folder in primeira segunda-em-outra-pasta; do
             (cd "$folder" && npm ci --ignore-scripts && npm run release)
           done
-      - run: diff -r primeira/dist/release segunda-em-outra-pasta/dist/release
+      - name: Comparar
+        run: diff -r primeira/dist/release segunda-em-outra-pasta/dist/release
+      # O zip só diz que mudou. Isto diz qual arquivo.
+      - name: Mostrar o que mudou no painel
+        if: failure()
+        run: |
+          for folder in primeira segunda-em-outra-pasta; do
+            unzip -q "$folder/dist/release/sentinela-painel.zip" -d "aberto/$folder"
+          done
+          diff -rq aberto/primeira aberto/segunda-em-outra-pasta
