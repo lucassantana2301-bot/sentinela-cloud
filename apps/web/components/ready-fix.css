@@ -1,0 +1,43 @@
+/* Um degrau acima da lista, para o conserto se separar da explicação sem ganhar mais uma caixa por dentro. */
+.ready { margin-top: 0.75rem; border-radius: var(--radius-inner); background: var(--surface-raised); overflow: clip; }
+.finding[data-lit='true'] .ready { background: var(--surface); }
+.ready > summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0.625rem 1.125rem; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.35; }
+.ready > summary > span { flex: 1; }
+.ready > summary strong { display: block; color: var(--ink); font-size: 1rem; font-weight: 600; }
+.ready > summary:focus-visible { outline-offset: -4px; border-radius: var(--radius-inner); }
+.ready-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 0.375rem 1.125rem 1.25rem; font-size: 0.9375rem; line-height: 1.5; }
+.ready-notice { color: var(--ink-2); font-size: 0.875rem; text-wrap: pretty; }
+.ready h5 { margin-bottom: 0.25rem; font-size: 0.9375rem; font-weight: 600; }
+.ready section > p { color: var(--ink-2); }
+.ready section > ul { color: var(--ink-2); }
+.ready section > ul code { color: var(--ink); font-size: 0.8125rem; }
+/* O traço ao lado diz "leia antes": sem cor, porque toda cor aqui já quer dizer gravidade. */
+.ready-alarm { padding-left: 0.875rem; border-left: 3px solid var(--ink); }
+.ready-alarm h5 { display: flex; align-items: center; gap: 0.5rem; }
+.ready-alarm svg { flex: none; }
+.ready .ready-alarm > p { color: var(--ink); }
+
+.ready-tools { display: flex; gap: 0.25rem; width: fit-content; max-width: 100%; padding: 0.25rem; border-radius: 999px; background: var(--page); }
+.ready .ready-tools .button { padding-inline: 1rem; background: none; font-size: 0.9375rem; }
+.ready .ready-tools .button[aria-pressed='true'] { background: var(--ink); color: var(--page); }
+.ready-steps { display: grid; gap: 1.25rem; counter-reset: step; }
+.ready-steps > li:not(:only-child) { position: relative; padding-left: 1.75rem; counter-increment: step; }
+.ready-steps > li:not(:only-child)::before { content: counter(step); position: absolute; left: 0; color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ready section .ready-steps { margin-top: 0.75rem; }
+
+.snippet { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.ready .snippet > p { color: var(--ink); }
+/* Uma linha do comando é uma linha na tela: quebrada, a barra invertida do fim ficaria sozinha embaixo. */
+.snippet pre { max-height: 22rem; padding: 0.75rem 0.875rem; border-radius: 0.5rem; background: var(--page); overflow: auto; font-size: 0.8125rem; line-height: 1.6; scrollbar-width: thin; scrollbar-color: var(--outline) transparent; }
+.snippet .copy { margin-top: 0; }
+@container (max-width: 30rem) {
+  .ready { margin-inline: -0.375rem; }
+  .ready-body, .ready > summary { padding-inline: 0.875rem; }
+  .ready-tools { width: 100%; }
+  .ready .ready-tools .button { flex: 1; padding-inline: 0.5rem; }
+}
+@media (forced-colors: active) {
+  .ready, .snippet pre { border: 1px solid CanvasText; }
+  .ready-tools .button[aria-pressed='true'] { outline: 2px solid Highlight; }
+}
+@media print { .ready { display: none; } }

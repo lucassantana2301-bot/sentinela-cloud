@@ -1,0 +1,36 @@
+/* Atrás de tudo, na largura inteira da página. O nome de cada ponto é da página; o resto é da cena. */
+.live-map { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: var(--scene-height); overflow: hidden; }
+.live-map > :is(.live-scene, .live-veil, .live-labels) { position: absolute; inset: 0; }
+.live-scene { opacity: 0; transition: opacity 0.8s; }
+.live-map[data-ready='true'] .live-scene { opacity: 1; }
+/* Arrastar de lado gira; para cima e para baixo, no toque, é a página que rola. */
+.live-scene canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.live-scene canvas:active { cursor: grabbing; }
+.live-veil, .live-labels { pointer-events: none; }
+.live-veil { background: linear-gradient(to bottom, #000 12%, transparent 36%), linear-gradient(to top, #000 4%, rgb(0 0 0 / 0.6) 18%, transparent 44%); }
+.live-label { position: absolute; top: 0; left: 0; min-height: 2rem; padding: 0 0.6875rem; border: 0; border-radius: 1rem; background: rgb(0 0 0 / 0.74); font: 500 0.8125rem/2rem var(--mono); letter-spacing: -0.02em; white-space: nowrap; pointer-events: auto; opacity: 0; will-change: transform; }
+.live-label:hover { background: var(--line); }
+.live-label[data-reached='false'] { color: var(--ink-2); }
+.live-map[data-ready='false'] .live-labels { visibility: hidden; }
+
+.live-card { position: absolute; z-index: 2; top: 5.5rem; left: 50%; translate: -50% 0; width: min(24rem, 100% - 2rem); padding: 1.125rem 1.25rem 0.75rem; border-radius: var(--radius); background: var(--surface-raised); font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+.live-card h2 { margin: 0.125rem 2rem 0.375rem 0; color: var(--ink); font-size: 1.3125rem; line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.live-card code { display: block; margin-bottom: 0.375rem; font-size: 0.8125rem; overflow-wrap: anywhere; }
+.live-card a { display: inline-block; color: var(--ink); line-height: 2.75rem; text-underline-offset: 0.2em; }
+.live-close { position: absolute; top: 0.375rem; right: 0.375rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: none; font-size: 1.5rem; line-height: 1; }
+.live-close:hover { background: var(--line); }
+
+@media (min-width: 64rem) {
+  .live-veil {
+    background:
+      radial-gradient(ellipse 52% 60% at 0% 100%, rgb(0 0 0 / 0.88) 10%, rgb(0 0 0 / 0.6) 48%, transparent 78%),
+      linear-gradient(to top, #000, rgb(0 0 0 / 0.35) 14%, transparent 26%),
+      linear-gradient(to bottom, rgb(0 0 0 / 0.55), transparent 12%);
+  }
+  .live-card { left: 42%; }
+}
+@media (max-width: 63.99rem) {
+  .live-label { min-height: 1.75rem; padding-inline: 0.5rem; font-size: 0.75rem; line-height: 1.75rem; }
+}
+@media (forced-colors: active) { .live-label, .live-card { border: 1px solid CanvasText; } }
+@media print { .live-map { display: none; } }

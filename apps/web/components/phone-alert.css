@@ -1,0 +1,15 @@
+.phone-text { max-width: 34em; margin-bottom: 2.5rem; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.45; letter-spacing: -0.016em; text-wrap: pretty; }
+/* Uma lista só, com o passo de um lado e o que fazer do outro. */
+.phone-steps { --pad: clamp(1.25rem, 2.4vw, 2rem); counter-reset: step; margin-bottom: 1rem; }
+.phone-steps li { counter-increment: step; position: relative; display: grid; justify-items: start; gap: 0.75rem 3rem; padding: var(--pad); }
+.phone-steps li + li::before { content: ''; position: absolute; inset: 0 var(--pad) auto; border-top: 1px solid var(--line); }
+.phone-steps h3::before { content: counter(step) '. '; color: var(--ink-2); }
+.phone-steps p { max-width: 40em; color: var(--ink-2); text-wrap: pretty; }
+.phone-steps code { display: block; font-size: clamp(1rem, 1.25vw, 1.375rem); font-weight: 500; line-height: 1.5; letter-spacing: -0.03em; }
+.phone-steps code span { display: inline-block; white-space: pre; }
+.phone-steps .copy { margin: 0; }
+@media (min-width: 64rem) {
+  .phone-steps li { grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); }
+  .phone-steps h3 { grid-row: 1 / span 3; }
+  .phone-steps li > :not(h3) { grid-column: 2; }
+}

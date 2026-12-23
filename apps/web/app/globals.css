@@ -1,143 +1,154 @@
-/* Tema único, escuro. As cores de gravidade foram validadas para daltonismo sobre --page e --surface. */
+/*
+ * Tema único, escuro. As cores de gravidade foram validadas para daltonismo sobre --page, --surface e
+ * --surface-raised: ao mudar qualquer uma das sete, valide de novo.
+ */
 :root {
-  --risco: #ff6f5b;
-  --atencao: #86a9ff;
-  --ordem: #4fc98f;
-  --page: #0e1014;
-  --surface: #161920;
-  --ink: #eceef3;
-  --ink-2: #a3a9b8;
-  --line: #282c36;
-  --grid: #222630;
+  --page: #000;
+  --surface: #101012;
+  --surface-raised: #1c1c1e;
+  --ink: #f5f5f7;
+  --ink-2: #a1a1a6;
+  --line: #2c2c2e;
+  /* Contorno de campo e de caixa de marcar: passa de 3:1 sobre as três superfícies. */
+  --outline: #6e6e73;
   --focus: #86a9ff;
+  /* Atenção é branca, por escolha: um tom a mais passaria por uma das quatro gravidades. */
+  --risco: #ff6f5b;
+  --atencao: var(--ink);
+  --ordem: #4fc98f;
   --critica: #d42a4c;
   --alta: #f58a3c;
   --media: #f3d65a;
   --baixa: #5f88e6;
-  --sans: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --sans: -apple-system, 'Inter Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --radius: 1.125rem;
+  --radius-inner: 0.75rem;
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --section: clamp(4rem, 7.5vw, 7rem);
+  /* Altura da barra que aparece depois da primeira tela. */
+  --bar: 3.25rem;
+  /* Altura do alto da página e da cena que passa por trás dele. */
+  --top-height: 4.25rem;
+  --scene-height: 100svh;
+  /* Mola com um leve balanço no fim. Navegador sem linear() mostra o resultado sem movimento. */
+  --spring: linear(0, 0.007 1.5%, 0.025 3%, 0.107 6.8%, 0.214 10.3%, 0.558 20.5%, 0.653 23.8%, 0.737 27%, 0.803 30%, 0.863 33.3%, 0.949 39.8%, 1.004 47.5%, 1.027 56.8%, 1);
+  --spring-time: 0.62s;
+  /* Mola sem balanço, para o que abre e fecha. */
+  --settle: linear(0, 0.021 2.5%, 0.085 5.5%, 0.462 17.8%, 0.634 24.5%, 0.759 31.3%, 0.854 38.8%, 0.924 48.3%, 0.968 60%, 1);
+  color-scheme: dark;
+  interpolate-size: allow-keywords;
 }
 
+@media (max-width: 63.99rem) { :root { --scene-height: 25rem; } }
+@media (max-width: 47.99rem) { :root { --top-height: 7.5rem; --scene-height: 31rem; } }
+
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--page); color: var(--ink); font: 400 1rem/1.5 var(--sans); -webkit-text-size-adjust: 100%; }
-button { font: inherit; color: inherit; cursor: pointer; }
+html { scroll-padding-block: calc(var(--bar) + 1.5rem) 7rem; }
+/* Quem segura a rolagem quando algo muda de altura é lib/steady.ts; os dois juntos corrigiriam em dobro. */
+body { position: relative; overflow-anchor: none; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.5 var(--sans); letter-spacing: -0.011em; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+button, input, select { font: inherit; letter-spacing: inherit; color: inherit; }
+button, select, summary, label { cursor: pointer; }
 ul, ol { list-style: none; padding: 0; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.wrap { width: min(100% - 2rem, 74rem); margin-inline: auto; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+::selection { background: var(--ink); color: var(--page); }
+code { font-family: var(--mono); letter-spacing: -0.02em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* A cor da nota acompanha a situação do projeto; o texto diz a mesma coisa. */
-.hero { --state: var(--atencao); padding-block: 1.25rem 1.5rem; border-bottom: 1px solid var(--line); }
-.hero[data-posture='risco'] { --state: var(--risco); }
-.hero[data-posture='ordem'] { --state: var(--ordem); }
-.bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
-.brand { font-weight: 700; font-size: 1.125rem; line-height: 2.75rem; }
-.upload { display: grid; gap: 0.375rem; font-size: 0.875rem; }
-.upload-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.upload button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--ink); border-radius: 0.5rem; background: var(--ink); color: var(--page); font-weight: 600; font-size: 1rem; }
-.upload button.quiet { background: transparent; color: var(--ink); border-color: var(--line); }
-.upload > p:not(.upload-error) { color: var(--ink-2); }
-.upload-error { background: var(--risco); color: var(--page); padding: 0.5rem 0.75rem; border-radius: 0.5rem; max-width: 26rem; font-weight: 600; }
-.hero-grid { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
-h1 { font-weight: inherit; }
-.project { display: block; font: 500 1rem/1.4 var(--mono); overflow-wrap: anywhere; }
-.score { display: block; font-weight: 800; font-size: clamp(5.75rem, 15vw, 11rem); line-height: 0.92; letter-spacing: -0.04em; margin-top: 0.5rem; color: var(--state); transition: color 0.35s ease; }
-.score small { color: var(--ink-2); font-weight: 500; font-size: 1.375rem; letter-spacing: 0; margin-left: 0.25rem; }
-.meter { height: 0.5rem; margin-top: 1.25rem; max-width: 34rem; border-radius: 0.25rem; background: color-mix(in srgb, var(--state) 20%, var(--page)); overflow: hidden; }
-.meter i { display: block; height: 100%; background: var(--state); border-radius: inherit; transition: width 0.35s ease, background-color 0.35s ease; }
-.verdict strong { color: var(--state); }
-.verdict { font-size: clamp(1.25rem, 3.2vw, 1.625rem); line-height: 1.3; margin-top: 1rem; max-width: 34ch; text-wrap: balance; }
-.meta { margin-top: 0.5rem; color: var(--ink-2); }
-.counts { display: grid; grid-template-columns: repeat(4, 1fr); align-self: end; }
-.counts li { font-size: 1rem; }
-.counts b { display: block; font-weight: 700; font-size: clamp(2.25rem, 6vw, 3.25rem); line-height: 1; }
-.counts [data-empty='true'] { color: var(--ink-2); }
-.counts [data-empty='true'] b { font-weight: 300; }
-.demo-note { margin-top: 1rem; font-size: 0.875rem; color: var(--ink-2); }
+/* A cor da situação aparece só na nota e no que ela governa. O texto diz a mesma coisa. */
+[data-posture='atencao'] { --state: var(--atencao); }
+[data-posture='risco'] { --state: var(--risco); }
+[data-posture='ordem'] { --state: var(--ordem); }
+/* Sem cor: falta verificar, então não há situação para afirmar. */
+[data-posture='parcial'] { --state: var(--ink-2); }
+.panel { padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); max-width: 108rem; margin-inline: auto; }
 
-.body-grid { display: grid; gap: 2.5rem; padding-block: 1.75rem 2.25rem; }
-h2 { font-weight: 700; font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.01em; }
-.key { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 3px; flex: none; }
 [data-severity='critica'] { --tone: var(--critica); }
 [data-severity='alta'] { --tone: var(--alta); }
 [data-severity='media'] { --tone: var(--media); }
 [data-severity='baixa'] { --tone: var(--baixa); }
-.key, .stack i, .line-key { background: var(--tone); }
+.counts { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.counts li { display: inline-flex; align-items: center; gap: 0.4375rem; }
+.counts b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.counts [data-empty='true'] { color: var(--ink-2); }
+.counts [data-empty='true'] b { font-weight: 400; }
+/* Uma linha só: se quebrasse conforme os números, o que vem abaixo andaria a cada varredura. */
+@media (max-width: 30rem) { .counts { gap: 0.25rem 0.75rem; font-size: 0.875rem; } }
+@media (max-width: 24.25rem) { .counts { column-gap: 0.5rem; font-size: 0.8125rem; } }
+@media (max-width: 22rem) { .counts { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.25rem 2rem; font-size: 0.875rem; } }
+.key { display: inline-block; flex: none; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--tone); }
 
-.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-.filters button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface); }
-.filters button:hover { border-color: var(--ink-2); }
-.filters button[aria-pressed='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); font-weight: 600; }
-.filters span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.findings { margin-top: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.75rem; overflow: clip; }
-.findings li + li { border-top: 1px solid var(--line); }
-.finding summary { display: grid; grid-template-columns: 5.75rem 1fr auto; gap: 0.25rem 0.75rem; align-items: baseline; padding: 1rem 1.125rem; cursor: pointer; list-style: none; }
-.finding summary::-webkit-details-marker { display: none; }
-.finding summary:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
-.finding summary:focus-visible { outline-offset: -3px; }
-.tag { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; }
-.tag::before { content: ''; width: 0.75rem; height: 0.75rem; border-radius: 3px; background: var(--tone); }
-.finding-name { font-weight: 600; font-size: 1.0625rem; line-height: 1.35; min-width: 0; }
-.finding-name code { display: block; font: 400 0.875rem/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
-.weight { font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.weight::after { content: ' pts'; }
-.finding-body { padding: 0 1.125rem 1.25rem 7.625rem; max-width: 70ch; overflow-wrap: anywhere; }
-.finding-body h3 { font-size: 1rem; font-weight: 700; margin-top: 0.875rem; }
-.refs { margin-top: 0.875rem; color: var(--ink-2); font-size: 0.875rem; }
-.empty { margin-top: 1rem; max-width: 52ch; }
-.warnings { margin-top: 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--surface); }
-.warnings summary { cursor: pointer; font-weight: 600; }
-.warnings li { font: 400 0.8125rem/1.6 var(--mono); overflow-wrap: anywhere; margin-top: 0.375rem; }
+h2 { font-size: clamp(2.125rem, 4.6vw, 4rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+h3 { font-size: 1.1875rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
+.hint { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
+.empty { max-width: 48ch; font-size: 1.1875rem; line-height: 1.45; text-wrap: pretty; }
 
-.hint { color: var(--ink-2); font-size: 0.9375rem; margin-top: 0.375rem; }
-.legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin-top: 0.875rem; font-size: 0.875rem; }
-.legend li { display: inline-flex; align-items: center; gap: 0.4375rem; }
-.chart { position: relative; margin-top: 1.75rem; padding-left: 1.75rem; --plot: 13rem; }
-.grid { position: absolute; inset: 0 0 auto 1.75rem; height: var(--plot); }
-.grid span { position: absolute; left: 0; right: 0; border-bottom: 1px solid var(--grid); height: 0; font-size: 0.8125rem; line-height: 0; color: var(--ink-2); text-indent: -1.5rem; font-variant-numeric: tabular-nums; }
-.grid span:first-child { border-color: var(--ink-2); }
-.columns { position: relative; display: flex; }
-.column { flex: 1; min-width: 0; padding: 0; border: 0; background: none; border-radius: 0.375rem; }
-.plot { position: relative; display: block; height: var(--plot); }
-.stack { position: absolute; bottom: 0; left: 50%; width: 1.5rem; translate: -50% 0; display: flex; flex-direction: column-reverse; gap: 2px; }
-.stack i { display: block; flex: 1 1 0; }
-.stack i:last-child { border-radius: 4px 4px 0 0; }
-.total { position: absolute; left: 0; right: 0; padding-bottom: 0.25rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-.date { display: block; margin: 0.5rem auto 0; width: fit-content; padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.column[aria-pressed='true'] .date { background: var(--ink); color: var(--page); font-weight: 600; }
-.column[aria-pressed='true'] .total { font-weight: 700; }
-.column:hover .stack, .column:focus-visible .stack { filter: brightness(1.08); }
-.tooltip { position: absolute; z-index: 1; top: 0; left: calc(1.75rem + (100% - 1.75rem) * var(--at)); margin-left: 1.25rem; width: max-content; padding: 0.625rem 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.5rem; box-shadow: 0 6px 20px rgb(0 0 0 / 0.5); font-size: 0.8125rem; line-height: 1.6; color: var(--ink-2); pointer-events: none; }
-.tooltip[data-side='left'] { translate: -100% 0; margin-left: -1.25rem; }
-.tooltip b { color: var(--ink); font-weight: 700; }
-.line-key { display: inline-block; width: 0.75rem; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 0.5rem; }
-.table-view { margin-top: 1.25rem; }
-.table-view summary { cursor: pointer; width: fit-content; font-size: 0.9375rem; min-height: 1.75rem; }
-.table-scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; margin-top: 0.5rem; }
-th, td { text-align: right; padding: 0.375rem 0.5rem; border-bottom: 1px solid var(--line); font-weight: 400; }
-thead th { color: var(--ink-2); }
-th:first-child { text-align: left; padding-left: 0; }
-
-.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 1.25rem 2.5rem; border-top: 1px solid var(--line); font-size: 0.875rem; color: var(--ink-2); }
-.foot p { max-width: 72ch; }
-.foot a { color: var(--ink); }
-
-@media (min-width: 60rem) {
-  .hero-grid { grid-template-columns: 1fr minmax(24rem, 0.7fr); }
-  .upload { justify-items: end; }
-  .body-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
-  .fix, .history { grid-row: 1; }
-  .fix { grid-column: 1; }
-  .history { grid-column: 2; position: sticky; top: 1.5rem; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.5rem 1.25rem;
+  border: 1px solid transparent; border-radius: 999px; background: var(--surface-raised); color: var(--ink); font-weight: 500; line-height: 1.2; text-align: center; text-decoration: none;
+  transition: scale var(--spring-time) var(--spring), background-color 0.2s;
 }
-@media (max-width: 34rem) {
-  .finding summary { grid-template-columns: 1fr auto; }
-  .finding-name { grid-row: 2; grid-column: 1 / -1; }
-  .finding-body { padding-left: 1.125rem; }
+.button:hover { background: var(--line); }
+.button:active { scale: 0.96; }
+.button.primary { background: var(--ink); color: var(--page); font-weight: 600; }
+.button.primary:hover { background: #fff; }
+.button svg { flex: none; }
+
+/* Seta de abrir, desenhada com borda para aparecer também no alto contraste. */
+.disclosure { list-style: none; }
+.disclosure::-webkit-details-marker { display: none; }
+.disclosure::after { content: ''; display: inline-block; flex: none; width: 0.4375rem; height: 0.4375rem; border: solid var(--ink-2); border-width: 0 1.75px 1.75px 0; rotate: -45deg; transition: rotate var(--spring-time) var(--spring); }
+details[open] > .disclosure::after { rotate: 45deg; }
+
+/* Uma ideia por seção: uma frase grande, e o que ela mostra logo abaixo. */
+/* Um atalho para a seção não precisa parar no respiro dela. */
+.section { padding-block: var(--section); scroll-margin-top: calc(var(--section) * -0.6); }
+/* Entre duas seções, um respiro só: somados, os dois pareceriam uma falha na página. */
+.section + .section { padding-top: 0; scroll-margin-top: 0; }
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem 3rem; margin-bottom: clamp(2rem, 4.5vw, 4rem); }
+.section-head h2 { flex: 1 1 18rem; max-width: 19em; }
+.section-head h2 .lead { color: var(--ink-2); }
+.surface { border-radius: var(--radius); background: var(--surface); }
+
+/* Página de falha: a mesma voz, sem nada em volta. */
+.failure { display: grid; align-content: center; justify-items: start; gap: 1.25rem; min-height: 100svh; }
+.failure h1 { max-width: 16em; font-size: clamp(2.125rem, 4.6vw, 4rem); font-weight: 600; line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
+.failure p { max-width: 38em; color: var(--ink-2); }
+
+/* Destino dos atalhos: recebe o foco, mas não é um controle. */
+:is(section, .map, .fix):focus { outline: none; }
+
+.foot { display: grid; gap: 0.75rem 3rem; padding-block: 2rem 3rem; border-top: 1px solid var(--line); font-size: 0.8125rem; line-height: 1.55; color: var(--ink-2); }
+.foot p { max-width: 72ch; }
+.foot a { width: fit-content; color: var(--ink); line-height: 2.75rem; }
+@media (min-width: 64rem) { .foot { grid-template-columns: 1fr 1fr auto; } .foot a { line-height: inherit; } }
+/* Espaço para a barra da simulação não cobrir o fim da página. */
+.panel[data-docked='true'] { padding-bottom: 7rem; }
+
+/*
+ * O título sobe e clareia ao entrar na tela. Só onde a rolagem controla a animação: sem isso, na impressão e
+ * com movimento reduzido, tudo já está no lugar. Parte de um tom que já se lê (4,5:1), e não de invisível.
+ */
+@keyframes rise { from { opacity: 0.7; translate: 0 1.5rem; } 45% { opacity: 1; } }
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0 entry 16rem; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .score, .meter i { transition: none; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 @media (forced-colors: active) {
-  .key, .tag::before, .stack i, .line-key, .meter i { forced-color-adjust: none; }
+  .key { forced-color-adjust: none; }
+}
+/* No papel o fundo é claro: os mesmos tokens, com o contraste invertido. */
+@media print {
+  :root {
+    --page: #fff; --surface: #f5f5f7; --surface-raised: #e8e8ed; --ink: #1d1d1f; --ink-2: #515154; --line: #d2d2d7; --ordem: #1d7a4f;
+    color-scheme: light; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  [data-posture] { --state: var(--ink); }
 }

@@ -1,0 +1,84 @@
+/* O que se olha à esquerda, o que se trabalha à direita. */
+.work { display: grid; gap: 3rem; }
+@media (min-width: 64rem) { .work { grid-template-columns: clamp(20rem, 31vw, 29rem) minmax(0, 1fr); gap: clamp(2.5rem, 5.5vw, 6rem); align-items: start; } }
+
+.coverage { padding: 1.5rem; container-type: inline-size; }
+.coverage-body { display: grid; gap: 1rem; margin-top: 1rem; }
+.coverage-toggle { display: none; }
+.coverage table { width: 100%; border-collapse: separate; border-spacing: 0 0.375rem; table-layout: fixed; }
+.coverage :is(th, td) { height: 3.5rem; padding: 0 0 0 0.375rem; text-align: left; font-weight: inherit; }
+.coverage :is(th, td):first-child { width: 27%; padding: 0; }
+.coverage thead :is(th, td) { height: 2.75rem; }
+.coverage button { display: block; width: 100%; height: 100%; min-height: 2.75rem; padding: 0 0.625rem; border: 0; border-radius: var(--radius-inner); background: none; text-align: left; transition: background-color 0.2s, scale var(--spring-time) var(--spring); }
+.coverage button:active { scale: 0.97; }
+.coverage tbody th button { margin-left: -0.625rem; width: calc(100% + 0.625rem); font-weight: 500; }
+.coverage thead button { font-size: 0.875rem; color: var(--ink-2); }
+.coverage th button:hover { color: var(--ink); background: var(--surface-raised); }
+.coverage .cell { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0.4375rem; background: var(--surface-raised); }
+/* Só o contorno muda: num fundo mais claro, o vermelho de crítica cairia abaixo de 3:1. */
+.coverage .cell:hover { box-shadow: 0 0 0 1.5px var(--outline); }
+.coverage .cell[data-lit='true']:not([aria-pressed='true']) { box-shadow: 0 0 0 2px var(--ink); }
+.coverage button[aria-pressed='true'] { background: var(--ink); color: var(--page); }
+
+/* A mesma linguagem da cerca: barra cheia é o que caiu, contorno é o que não acusou nada. */
+.marks { display: flex; gap: 0.1875rem; }
+.marks .mark { flex: 0 1 1.375rem; min-width: 0; }
+.mark { display: inline-block; width: 1.125rem; height: 0.5rem; border-radius: 999px; background: var(--tone, var(--ink)); }
+.mark[data-status='limpa'] { background: none; box-shadow: inset 0 0 0 1.5px var(--outline); }
+/* Do cheio para o contorno: é como a regra ficaria. O verde é o mesmo do que a simulação interrompe no mapa. */
+.mark[data-status='simulada'] { background: none; box-shadow: inset 0 0 0 2px var(--ordem); }
+/* Só um risco no lugar da marca: ninguém olhou ali. */
+.mark[data-status='ausente'] { height: 2px; margin-block: 3px; background: var(--outline); }
+/* Célula escolhida tem fundo claro, onde o amarelo e o laranja somem: aqui a cor cede lugar ao preto. */
+.cell[aria-pressed='true'] .mark[data-status='problema'] { background: var(--page); }
+.cell[aria-pressed='true'] .mark[data-status='simulada'] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ordem) 58%, var(--page)); }
+.tally { font-size: 0.8125rem; line-height: 1; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tally b { font-weight: 600; color: var(--ink); }
+.cell[data-failing='false'] .tally b { font-weight: 400; color: inherit; }
+.cell[aria-pressed='true'] .tally, .cell[aria-pressed='true'] .tally b { color: inherit; }
+.no-rule { display: block; padding-left: 0.625rem; font-size: 0.8125rem; line-height: 1.25; color: var(--ink-2); }
+.coverage-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.8125rem; }
+.coverage-key li { display: inline-flex; align-items: center; gap: 0.5rem; }
+.coverage .hint { font-size: 0.875rem; }
+/* No celular a lista fica fora da tela: sem o atalho, tocar numa célula pareceria não fazer nada. */
+@media (min-width: 64rem) { .to-list { display: none; } }
+/* Abaixo disto a palavra não cabe na coluna, e quebra na sílaba. */
+@container (max-width: 29rem) {
+  .syllables { display: block; }
+  .syllables::after { content: '-'; }
+}
+@container (max-width: 24rem) {
+  .coverage :is(th, td):first-child { width: 24%; }
+  .coverage tbody th button { padding-right: 0; font-size: 0.875rem; }
+  .coverage thead button { padding-inline: 0.25rem; font-size: 0.75rem; letter-spacing: -0.02em; }
+  .coverage .cell { padding-inline: 0.4375rem; }
+  .coverage .no-rule { padding-left: 0.4375rem; }
+}
+@container (max-width: 18rem) {
+  .coverage :is(th, td):first-child { width: 27%; }
+  .coverage tbody th button { font-size: 0.8125rem; }
+  .coverage thead button { padding-inline: 0.125rem; line-height: 1.25; }
+  .coverage .no-rule { padding-left: 0.125rem; }
+}
+@media (max-width: 30rem) { .coverage { padding: 1.125rem; } }
+@media (forced-colors: active) {
+  .mark { forced-color-adjust: none; }
+  .coverage .cell { border: 1px solid CanvasText; }
+  .coverage button[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+/* As mesmas colunas da primeira tela: a lista começa onde o mapa começa. */
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .work { grid-template-columns: 17.5rem minmax(0, 1fr); column-gap: 2rem; }
+  .coverage { padding: 1.125rem 0.75rem; }
+}
+@media (max-width: 63.99rem) {
+  .coverage { padding-block: 0; }
+  .coverage-title { display: none; }
+  .coverage-toggle { display: block; margin-inline: -0.625rem; }
+  .coverage .coverage-toggle button { display: flex; align-items: center; gap: 1rem; height: auto; min-height: 3.5rem; }
+  .coverage-toggle span { flex: 1; }
+  .coverage-toggle small { display: block; font-size: 0.875rem; font-weight: 400; letter-spacing: -0.011em; color: var(--ink-2); }
+  .coverage-toggle button[aria-expanded='true']::after { rotate: 45deg; }
+  .coverage-body { margin-block: 0.5rem 1.25rem; }
+  .coverage-body[data-shown='false'] { display: none; }
+}

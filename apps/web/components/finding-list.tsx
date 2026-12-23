@@ -1,89 +1,104 @@
 'use client';
 
-import type { Finding, Severity } from '@sentinela/core/browser';
-import { SEVERITIES, SEVERITY_LABEL, SEVERITY_WEIGHT, summarize } from '@sentinela/core/browser';
-import { useState } from 'react';
+import type { AttackPath, Finding } from '@sentinela/core/browser';
+import { useMemo, useRef } from 'react';
+import type { FindingFilter } from '../lib/filter';
+import { isFiltering } from '../lib/filter';
+import type { ListEntry } from '../lib/groups';
+import { pathsByFinding } from '../lib/plan';
+import type { FindingIds } from '../lib/use-scan-set';
+import { counted } from '../lib/view';
+import { FindingFilters } from './finding-filters';
+import { FindingGroup } from './finding-group';
+import type { FindingActions } from './finding-item';
+import { FindingItem } from './finding-item';
+import './finding-list.css';
 
-interface Props {
+interface Props extends FindingActions {
   readonly findings: readonly Finding[];
-  readonly warnings: readonly string[];
+  /** Quantos passam pelos filtros. */
+  readonly visible: number;
+  /** Os que passam, com os iguais juntos. */
+  readonly entries: readonly ListEntry[];
+  readonly paths: readonly AttackPath[];
+  /** IDs do plano, na ordem dele. */
+  readonly planIds: readonly string[];
+  readonly filter: FindingFilter;
+  readonly fixedIds: FindingIds;
+  readonly openIds: FindingIds;
+  /** Grupos abertos. */
+  readonly openGroups: FindingIds;
+  readonly litIds: readonly string[];
+  readonly onFilter: (change: Partial<FindingFilter>) => void;
+  readonly onClearFilter: () => void;
+  readonly onExpandGroup: (key: string, isOpen: boolean) => void;
+  readonly onFixGroup: (findingIds: readonly string[], isFixed: boolean, row: Element | null) => void;
 }
 
-export function FindingList({ findings, warnings }: Props) {
-  const [filter, setFilter] = useState<Severity | null>(null);
-  const { bySeverity } = summarize(findings);
-  const visible = filter === null ? findings : findings.filter((f) => f.severity === filter);
+export function FindingList({ findings, visible, entries, paths, planIds, filter, fixedIds, openIds, openGroups, litIds, onFilter, onClearFilter, onExpandGroup, onFixGroup, ...actions }: Props) {
+  const search = useRef<HTMLInputElement>(null);
+  const pathsOf = useMemo(() => pathsByFinding(paths), [paths]);
+  const lit = useMemo(() => new Set(litIds), [litIds]);
+
+  /** O botão some ao ser usado: o foco segue para a busca, que é por onde se filtra de novo. */
+  function clear() {
+    onClearFilter();
+    search.current?.focus({ preventScroll: true });
+  }
 
   return (
-    <section aria-labelledby="fix-title" className="fix">
-      <h2 id="fix-title">O que corrigir primeiro</h2>
-      {warnings.length > 0 && (
-        <details className="warnings">
-          <summary>
-            {warnings.length === 1 ? '1 recurso não pôde ser lido' : `${warnings.length} recursos não puderam ser lidos`}
-          </summary>
-          <ul>
-            {warnings.map((warning) => (
-              <li key={warning}>{warning}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-      {findings.length > 0 && (
-        <div className="filters" role="group" aria-label="Filtrar por gravidade">
-          <button type="button" aria-pressed={filter === null} onClick={() => setFilter(null)}>
-            Todos <span>{findings.length}</span>
-          </button>
-          {SEVERITIES.filter((s) => bySeverity[s] > 0).map((severity) => (
-            <button key={severity} type="button" aria-pressed={filter === severity} onClick={() => setFilter(severity)}>
-              <i className="key" data-severity={severity} />
-              {SEVERITY_LABEL[severity]} <span>{bySeverity[severity]}</span>
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="fix" id="lista" tabIndex={-1} role="region" aria-label="Lista de achados">
       {findings.length === 0 ? (
-        <p className="empty">Nenhuma regra encontrou problema. Isso vale para o que o scanner verifica, não para tudo.</p>
+        <p className="empty">Isso vale para o que o scanner verifica, não para tudo. Varra de novo depois de cada mudança.</p>
       ) : (
-        <ol className="findings">
-          {visible.map((finding, position) => (
-            <li key={finding.id}>
-              <FindingItem finding={finding} open={position === 0} />
-            </li>
-          ))}
-        </ol>
+        <>
+          <FindingFilters searchRef={search} findings={findings} filter={filter} onChange={onFilter} />
+          <p className="result-count">
+            <span role="status">{isFiltering(filter) ? `${visible} de ${counted(findings.length, 'achado', 'achados')}` : counted(findings.length, 'achado', 'achados')}</span>
+            {isFiltering(filter) && (
+              <button type="button" onClick={clear}>
+                Limpar filtros
+              </button>
+            )}
+          </p>
+          {visible === 0 ? (
+            <p className="empty">Nenhum achado com esses filtros. Isso não quer dizer que essa parte está segura.</p>
+          ) : (
+            <ol className="findings surface" data-long={entries.length > LONG_LIST}>
+              {entries.map(({ finding, group }) =>
+                group === undefined ? (
+                  <FindingItem
+                    key={finding.id}
+                    finding={finding}
+                    paths={pathsOf.get(finding.id)}
+                    step={planIds.indexOf(finding.id) + 1}
+                    isFixed={fixedIds.has(finding.id)}
+                    isOpen={openIds.has(finding.id)}
+                    isLit={lit.has(finding.id)}
+                    {...actions}
+                  />
+                ) : (
+                  <FindingGroup
+                    key={group.key}
+                    group={group}
+                    pathsOf={pathsOf}
+                    fixedIds={fixedIds}
+                    openIds={openIds}
+                    lit={lit}
+                    isOpen={openGroups.has(group.key)}
+                    onExpandGroup={onExpandGroup}
+                    onFixGroup={onFixGroup}
+                    {...actions}
+                  />
+                ),
+              )}
+            </ol>
+          )}
+        </>
       )}
-    </section>
+    </div>
   );
 }
 
-function FindingItem({ finding, open }: { readonly finding: Finding; readonly open: boolean }) {
-  const { severity, resource } = finding;
-  return (
-    <details className="finding" open={open}>
-      <summary>
-        <span className="tag" data-severity={severity}>
-          {SEVERITY_LABEL[severity]}
-        </span>
-        <span className="finding-name">
-          {finding.title}
-          <code>
-            {resource.name}
-            {resource.location === undefined ? '' : ` (${resource.location})`}
-          </code>
-        </span>
-        <span className="weight">−{SEVERITY_WEIGHT[severity]}</span>
-      </summary>
-      <div className="finding-body">
-        <p>{finding.detail}</p>
-        <h3>Como corrigir</h3>
-        <p>{finding.remediation}</p>
-        <p className="refs">
-          {finding.ruleId}
-          {finding.nistControls.length > 0 && `, NIST ${finding.nistControls.join(', ')}`}
-          {finding.lgpdArticles.length > 0 && `, LGPD ${finding.lgpdArticles.join(', ')}`}
-        </p>
-      </div>
-    </details>
-  );
-}
+/** Daí em diante o navegador só desenha as linhas perto da tela. Em lista curta isso deixaria buracos na impressão. */
+const LONG_LIST = 80;

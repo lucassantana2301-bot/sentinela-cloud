@@ -1,0 +1,49 @@
+/* Uma das duas superfícies translúcidas da página; a outra é a paleta. */
+.bar {
+  position: fixed; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 0.25rem 1.5rem; height: var(--bar);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  background: var(--page); visibility: hidden; opacity: 0; translate: 0 -100%;
+  transition: translate var(--spring-time) var(--settle), opacity 0.2s, visibility 0s 0.3s;
+}
+.bar[data-shown='true'] { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .bar { background: rgb(0 0 0 / 0.78); -webkit-backdrop-filter: saturate(1.6) blur(20px); backdrop-filter: saturate(1.6) blur(20px); }
+  }
+}
+.bar a { color: var(--ink-2); text-decoration: none; }
+.bar a:hover { color: var(--ink); }
+.bar ul { flex: 1; display: flex; gap: 0.25rem; overflow-x: auto; scrollbar-width: none; }
+.bar li a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; font-size: 0.9375rem; white-space: nowrap; transition: color 0.2s; }
+.bar li a[aria-current] { color: var(--ink); font-weight: 500; }
+.bar a:focus-visible { outline-offset: -4px; border-radius: 0.75rem; }
+.bar-score { display: flex; align-items: baseline; gap: 0.375rem; line-height: 2.75rem; min-height: 2.75rem; min-width: 2.75rem; font-size: 0.8125rem; }
+.bar-score b { color: var(--state); font-size: 1.625rem; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; transition: color 0.4s; }
+.bar button { display: grid; place-content: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; }
+.bar button:last-child { margin-right: -0.75rem; }
+.bar button:hover { background: var(--surface-raised); }
+.bar .bar-replay:not([data-replay='idle']) { background: var(--ink); color: var(--page); }
+.bar-replay span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bar button:focus-visible { outline-offset: -2px; }
+@media (max-width: 47.99rem) {
+  .bar { gap: 0.25rem; }
+  .bar-total { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bar li a { padding-inline: 0.5rem; font-size: 0.875rem; }
+}
+/* No celular cabe um botão só: a busca dá lugar à pausa enquanto a evolução passa. */
+@media (max-width: 30rem) {
+  .bar .bar-replay[data-replay='idle'], .bar .bar-replay:not([data-replay='idle']) + .bar-search { display: none; }
+  .bar .bar-replay { margin-right: 0; }
+}
+@media (max-width: 24.25rem) {
+  .bar, .bar ul { gap: 0; }
+  .bar li a { padding-inline: 0.375rem; font-size: 0.8125rem; }
+}
+@media (max-width: 22rem) {
+  .bar ul { justify-content: end; }
+  .bar button { display: none; }
+}
+/* Tela baixa, ou zoom de 400%: presa no alto, a barra tomaria um quinto da tela. */
+@media (max-height: 24rem) { .bar { position: absolute; } }
+@media (forced-colors: active) { .bar { border-bottom: 1px solid CanvasText; } }
+@media print { .bar { display: none; } }

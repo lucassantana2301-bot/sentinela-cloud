@@ -1,0 +1,44 @@
+/* Uma cápsula clara numa página escura: ninguém pode confundir a simulação com a nuvem. */
+.dock {
+  --focus: #1f45d8;
+  position: fixed; z-index: 2; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 50%; translate: -50% 0;
+  display: flex; align-items: center; gap: 1.25rem; width: max-content; max-width: calc(100vw - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem; border-radius: 2rem; background: var(--ink); color: var(--page);
+  transition: translate var(--spring-time) var(--spring);
+}
+@starting-style { .dock { translate: -50% 7rem; } }
+.dock-score { display: flex; align-items: center; gap: 0.375rem; font-size: 1.5rem; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.dock-score b { font-weight: 700; }
+.dock-unit { font-size: 0.9375rem; letter-spacing: 0; }
+.dock-text { font-size: 0.9375rem; line-height: 1.35; }
+.dock-text strong { font-weight: 600; }
+.dock-text span { color: #515154; }
+.dock .button { flex: none; background: var(--page); color: var(--ink); }
+.dock .button:hover { background: var(--line); }
+@media (max-width: 47.99rem) {
+  .dock { gap: 0.875rem; width: calc(100vw - 2rem); padding: 0.625rem 0.625rem 0.625rem 1.25rem; }
+  .dock-text { flex: 1; font-size: 0.8125rem; }
+  .dock-text :is(strong, span) { display: block; }
+  .dock .button { padding-inline: 1rem; font-size: 0.9375rem; }
+}
+/* Sem largura para três colunas, a nota sobe para cima do texto. */
+@media (max-width: 26.5rem) {
+  .dock { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; border-radius: 1.75rem; }
+  .dock .button { grid-area: 1 / 2 / span 2; }
+}
+@media (max-width: 22rem) {
+  .dock-unit { font-size: 0.9375rem; letter-spacing: 0; }
+.dock-text { font-size: 0.75rem; }
+  .dock-text :is(strong, span) { display: inline; }
+  .dock .button { max-width: 6.5rem; }
+}
+/* Tela baixa, ou zoom de 400%: a barra encolhe para uma linha e deixa ver o que está por trás. */
+@media (max-height: 24rem) {
+  .dock { display: grid; bottom: 0.5rem; grid-template-columns: auto 1fr auto; align-items: center; padding: 0.25rem 0.25rem 0.25rem 1rem; border-radius: 2rem; }
+  .dock .button { grid-area: auto; max-width: none; min-height: 2.25rem; padding-block: 0.25rem; }
+  .dock-score { font-size: 1.125rem; }
+  .dock-text { line-height: 1.2; }
+  .dock-text span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (forced-colors: active) { .dock { border: 2px solid CanvasText; } }
+@media print { .dock { display: none; } }
