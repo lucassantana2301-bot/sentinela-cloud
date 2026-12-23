@@ -1,0 +1,685 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-DET-01",
+      "rules": ["SEN-IAM-001", "SEN-IAM-002", "SEN-IAM-003", "SEN-IAM-004", "SEN-IAM-005"],
+      "code": [
+        { "file": "packages/core/src/rules.ts", "symbol": "evaluate" },
+        { "file": "packages/provider-gcp/src/map.ts", "symbol": "mapGrants" },
+        { "file": "packages/provider-gcp/src/map.ts", "symbol": "mapServiceAccountKey" },
+        { "file": "packages/provider-gcp/src/roles.ts", "symbol": "powerOf" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "separa pessoa, conta de serviço e público" },
+        { "file": "packages/core/test/rules.test.ts", "title": "mede a idade da chave pela data da varredura: %s", "case": "com 91 dias" },
+        { "file": "packages/core/test/rules.test.ts", "title": "agir como qualquer conta de serviço: %s", "case": "pessoa que gera token" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "lê dono, data e um nome que dá para reconhecer no console" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s para %s é %s", "case": "impersonate" },
+        { "file": "packages/core/test/rules.test.ts", "title": "explica que mudar a política basta para controlar tudo" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "uma pessoa e um grupo" },
+        { "file": "packages/core/test/rules.test.ts", "title": "uma só pessoa dona é o normal, e o texto manda manter" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "poder de %s: %s", "case": "roles/resourcemanager.projectIamAdmin" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "avisa que não analisa %s", "case": "roles/iam.roleAdmin" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "papel feito para agente do Google: %s", "case": "pessoa com papel de agente" }
+      ]
+    },
+    {
+      "id": "REQ-DET-02",
+      "rules": ["SEN-NET-001", "SEN-NET-002", "SEN-NET-004", "SEN-NET-005"],
+      "code": [
+        { "file": "packages/core/src/exposure.ts", "symbol": "openToInternet" },
+        { "file": "packages/core/src/ports.ts", "symbol": "allowsEverything" },
+        { "file": "packages/provider-gcp/src/map.ts", "symbol": "mapFirewall" },
+        { "file": "packages/core/src/ranges.ts", "symbol": "coversInternet" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "todos os protocolos" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "SSH dentro de uma faixa" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "RDP" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "PostgreSQL" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "internet via IPv6" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "internet em duas metades" },
+        { "file": "packages/core/test/rules.test.ts", "title": "cobra registro só do que está aberto para a internet e pode ser registrado" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "origem: %s" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "internet em quatro pedaços" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "uma faixa pública /8" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "todas menos SSH" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "Docker" },
+        { "file": "packages/core/test/rules.test.ts", "title": "%s", "case": "etcd e Memcached" },
+        { "file": "packages/core/test/rules.test.ts", "title": "banco de dados: %s", "case": "aberto em quatro pedaços que somam a internet" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "recusa faixa de IP que não entende, em vez de tratá-la como restrita" }
+      ]
+    },
+    {
+      "id": "REQ-DET-03",
+      "rules": ["SEN-NET-003", "SEN-VM-001", "SEN-VM-002", "SEN-VM-003"],
+      "code": [
+        { "file": "packages/core/src/rules.ts", "symbol": "evaluate" },
+        { "file": "packages/provider-gcp/src/map.ts", "symbol": "mapInstance" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "acusa IP efêmero mesmo com a máquina desligada" },
+        { "file": "packages/core/test/rules.test.ts", "title": "identidade: %s", "case": "conta padrão com escopo total" },
+        { "file": "packages/core/test/rules.test.ts", "title": "acusa porta serial ligada e inicialização segura desligada" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "na porta serial, o valor efetivo vence o da máquina" }
+      ]
+    },
+    {
+      "id": "REQ-DET-04",
+      "rules": ["SEN-STO-001", "SEN-STO-002", "SEN-STO-003", "SEN-SQL-001", "SEN-SQL-002", "SEN-SQL-003"],
+      "code": [
+        { "file": "packages/core/src/rules.ts", "symbol": "evaluate" },
+        { "file": "packages/provider-gcp/src/map.ts", "symbol": "mapBucket" },
+        { "file": "packages/provider-gcp/src/map.ts", "symbol": "mapDatabase" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "acusa bucket público e a falta de prevenção" },
+        { "file": "packages/core/test/rules.test.ts", "title": "acusa bucket com permissão por objeto" },
+        { "file": "packages/core/test/rules.test.ts", "title": "banco de dados: %s", "case": "aberto para todos com IP público" },
+        { "file": "packages/core/test/rules.test.ts", "title": "banco de dados: %s", "case": "sem exigir TLS" },
+        { "file": "packages/core/test/rules.test.ts", "title": "banco de dados: %s", "case": "sem backup" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "exige TLS com %j: %s" }
+      ]
+    },
+    {
+      "id": "REQ-DET-05",
+      "rules": ["SEN-LOG-001"],
+      "code": [
+        { "file": "packages/core/src/rules.ts", "symbol": "evaluate" },
+        { "file": "packages/provider-gcp/src/map.ts", "symbol": "mapAuditLogging" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "acusa registro de acesso a dados desligado" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "exige leitura e gravação em allServices para considerar o registro ativo" },
+        { "file": "packages/core/test/rules.test.ts", "title": "acusa conta isenta do registro de auditoria e diz quem é" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "lê quem está isento do registro, em qualquer serviço" }
+      ]
+    },
+    {
+      "id": "REQ-DET-06",
+      "code": [{ "file": "packages/core/src/rules.ts", "symbol": "RULES" }],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "toda regra publicada acusa alguma coisa" },
+        { "file": "packages/core/test/rules.test.ts", "title": "corrigir %s apaga o achado" },
+        { "file": "packages/core/test/rules.test.ts", "title": "um ambiente bem configurado não tem achado" }
+      ]
+    },
+    {
+      "id": "REQ-DET-07",
+      "code": [{ "file": "packages/provider-gcp/src/members.ts", "symbol": "memberType" }],
+      "tests": [
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "%s é %s" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "contas internas do Google %s", "case": "não são acusadas no próprio projeto" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "contas internas do Google %s", "case": "são acusadas quando vêm de outro projeto" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "agente de serviço: %s", "case": "o agente das APIs com Owner" }
+      ]
+    },
+    {
+      "id": "REQ-CAM-01",
+      "code": [{ "file": "packages/core/src/attack-paths.ts", "symbol": "findAttackPaths" }],
+      "tests": [
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "encadeia firewall, máquina, identidade e projeto" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "é menos grave que chegar ao projeto e não depende da identidade" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "bucket público" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "banco de dados aberto para o mundo" },
+        { "file": "packages/provider-gcp/test/demo.test.ts", "title": "leva da internet ao projeto pela vm-site e, direto, às fotos" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "chega ao projeto pela conta que tem o papel amplo" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "criar máquina e pôr outra conta nela também chega ao projeto" }
+      ]
+    },
+    {
+      "id": "REQ-CAM-02",
+      "code": [{ "file": "packages/core/src/exposure.ts", "symbol": "internetExposures" }],
+      "tests": [
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: alcança = %s", "case": "bloqueio empatado vence" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: alcança = %s", "case": "regra de outra rede" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: alcança = %s", "case": "etiqueta diferente" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: alcança = %s", "case": "bloqueio de IPv4 com IPv6 aberto" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "a regra que sobra depois do bloqueio é a única que vira caminho" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: alcança = %s", "case": "bloqueio na rede de outra placa" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: alcança = %s", "case": "IPv4 temporário de máquina desligada que guarda o IPv6" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: alcança = %s", "case": "bloqueio só para o destino de outra máquina" }
+      ]
+    },
+    {
+      "id": "REQ-CAM-03",
+      "code": [
+        { "file": "packages/core/src/attack-paths.ts", "symbol": "findAttackPaths" },
+        { "file": "packages/core/src/paths.ts", "symbol": "pathsAfterFixes" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "%s: qualquer correção listada fecha" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "nenhuma outra correção fecharia sozinha" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "com dois papéis amplos na mesma conta, não promete que tirar um resolve" },
+        { "file": "packages/provider-gcp/test/demo.test.ts", "title": "após %i correções, tudo o que o caminho promete fecha mesmo" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "reduzir a regra que libera tudo ao site não fecha o caminho até o projeto, e ninguém promete que fecha" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "simular o conserto de %s não promete mais do que varrer de novo" },
+        { "file": "apps/web/test/simulation-truth.test.ts", "title": "o plano inteiro" },
+        { "file": "apps/cli/test/format.test.ts", "title": "não promete fechar o caminho quando sobra um trecho, e junta o que só resolve junto" }
+      ]
+    },
+    {
+      "id": "REQ-CAM-04",
+      "code": [
+        { "file": "packages/core/src/paths.ts", "symbol": "brokenByTogether" },
+        { "file": "apps/cli/src/format.ts", "symbol": "pathBlock" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "somar um papel amplo não esconde o caminho: ele aparece sem conserto único e diz que é preciso tirar todos" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "todo caminho sem conserto único diz quais corrigir juntos" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "SSH e banco na mesma regra só fecham juntos" },
+        { "file": "apps/web/test/plan.test.ts", "title": "leva junto as correções que só resolvem em grupo" }
+      ]
+    },
+    {
+      "id": "REQ-HON-01",
+      "code": [
+        { "file": "packages/provider-gcp/src/collect.ts", "symbol": "collectGcpInventory" },
+        { "file": "packages/provider-gcp/src/client.ts", "symbol": "explain" }
+      ],
+      "tests": [
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "orienta como resolver: %s" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "sai com falha, sem esperar, quando a primeira varredura esbarra em permissão" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "interrompe quando falta acesso só em %s, em vez de devolver relatório parcial", "case": "política do projeto" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "interrompe quando falta acesso só em %s, em vez de devolver relatório parcial", "case": "RESOURCE" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "interrompe quando falta acesso só em %s, em vez de devolver relatório parcial", "case": "IAM_POLICY" }
+      ]
+    },
+    {
+      "id": "REQ-HON-02",
+      "code": [{ "file": "packages/provider-gcp/src/collect.ts", "symbol": "MAX_PAGES" }],
+      "tests": [
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "percorre todas as páginas, com todos os tipos de recurso" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "interrompe quando a paginação não acaba" }
+      ]
+    },
+    {
+      "id": "REQ-HON-03",
+      "code": [
+        { "file": "packages/provider-gcp/src/collect.ts", "symbol": "warnings" },
+        { "file": "apps/cli/src/watch.ts", "symbol": "warnAboutUnreadable" },
+        { "file": "packages/core/src/model.ts", "symbol": "UnreadResource" }
+      ],
+      "tests": [
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "avisa sobre recurso ilegível sem perder os demais" },
+        { "file": "packages/provider-gcp/test/map.test.ts", "title": "recusa data ou nome fora do formato, em vez de deixar a chave passar por nova" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "mostra uma vez só o recurso que não pôde ser lido" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "política de bucket %s", "case": "ausente" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "recurso sem nome também fica registrado como não lido" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "listagem vazia, sem nem o projeto, avisa que pode estar incompleta" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "política do projeto %s vira aviso: os papéis podem vir da organização" }
+      ]
+    },
+    {
+      "id": "REQ-HON-04",
+      "code": [
+        { "file": "apps/web/lib/view.ts", "symbol": "postureOf" },
+        { "file": "apps/web/lib/changes.ts", "symbol": "changesSince" },
+        { "file": "packages/core/src/compare.ts", "symbol": "compareScans" },
+        { "file": "apps/cli/src/format.ts", "symbol": "unreadCount" },
+        { "file": "bigquery/views.sql", "symbol": "nao_verificados" }
+      ],
+      "tests": [
+        { "file": "apps/web/test/lib.test.ts", "title": "não diz \"em ordem\" quando parte do projeto não foi lida ou quando o arquivo é antigo" },
+        { "file": "apps/web/test/lib.test.ts", "title": "uma leitura incompleta não esconde o que já é grave" },
+        { "file": "apps/web/test/lib.test.ts", "title": "o que sumiu porque não foi lido nunca é chamado de corrigido" },
+        { "file": "packages/core/test/compare.test.ts", "title": "recurso que não foi lido não vira corrigido, nem o caminho que passa por ele" },
+        { "file": "packages/notify/test/alerts.test.ts", "title": "o que não foi lido nunca vira corrigido, fechado ou nada grave" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "o que some sem ser lido e volta não é corrigido nem novo" },
+        { "file": "apps/cli/test/format.test.ts", "title": "sem ter lido tudo, não diz que está limpo" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "reprova com --falhar-em e avisa que faltou verificar" }
+      ],
+      "gap": "Falta teste automático das views do BigQuery. A view historico já dá esse achado como não verificado, e não como corrigido: conferido à mão em 22/12/2026, com as views nao_verificados e historico adaptadas para SQLite e comparadas com compareScans. O terminal, o celular e o painel têm teste."
+    },
+    {
+      "id": "REQ-HON-05",
+      "code": [
+        { "file": "apps/cli/src/format.ts", "symbol": "formatReport" },
+        { "file": "apps/web/components/finding-list.tsx", "symbol": "FindingList" },
+        { "file": "apps/web/components/attack-map.tsx", "symbol": "AttackMap" }
+      ],
+      "tests": [
+        { "file": "apps/cli/test/format.test.ts", "title": "não abre seção vazia" },
+        { "file": "apps/web/test/finding-list.test.tsx", "title": "lista vazia por causa do filtro não diz que está seguro" },
+        { "file": "apps/web/test/attack-map.test.tsx", "title": "sem caminhos, diz o que isso quer dizer" }
+      ]
+    },
+    {
+      "id": "REQ-HON-06",
+      "code": [{ "file": "packages/core/src/id.ts", "symbol": "stableId" }],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "mantém o mesmo ID entre varreduras" },
+        { "file": "packages/core/test/rules.test.ts", "title": "não muda o ID que já está no histórico do BigQuery" },
+        { "file": "packages/core/test/attack-paths.test.ts", "title": "o ID não muda com a data, com a ordem dos recursos nem com as portas da regra" }
+      ]
+    },
+    {
+      "id": "REQ-HON-07",
+      "code": [
+        { "file": "packages/core/src/export.ts", "symbol": "toBigQueryRow" },
+        { "file": "bigquery/varreduras.schema.json" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/rules.test.ts", "title": "gera linha no BigQuery mesmo sem achados" },
+        { "file": "packages/core/test/bigquery-schema.test.ts", "title": "o esquema do BigQuery acompanha a linha exportada" }
+      ]
+    },
+    {
+      "id": "REQ-HON-08",
+      "code": [
+        { "file": "apps/cli/src/scan-file.ts", "symbol": "readPreviousScan" },
+        { "file": "apps/web/lib/scan-file.ts", "symbol": "toHistory" }
+      ],
+      "tests": [
+        { "file": "apps/cli/test/alerts.test.ts", "title": "recusa %s antes de gastar uma varredura", "case": "varredura de outro projeto" },
+        { "file": "apps/web/test/lib.test.ts", "title": "recusa misturar projetos" }
+      ]
+    },
+    {
+      "id": "REQ-HON-09",
+      "code": [
+        { "file": "apps/web/lib/scan-file.ts", "symbol": "fromVersion1" },
+        { "file": "apps/web/components/map-panel.tsx", "symbol": "OldFile" },
+        { "file": "apps/web/lib/coverage.ts", "symbol": "coverageOf" },
+        { "file": "apps/web/lib/changes.ts", "symbol": "changesSince" },
+        { "file": "apps/cli/src/scan-file.ts", "symbol": "isOld" }
+      ],
+      "tests": [
+        { "file": "apps/web/test/lib.test.ts", "title": "marca o arquivo antigo, em que ninguém calculou os caminhos" },
+        { "file": "apps/web/test/dashboard.test.tsx", "title": "arquivo da versão 1: não afirma que não há caminho de ataque" },
+        { "file": "apps/web/test/dashboard.test.tsx", "title": "num histórico que mistura versões, a tabela separa \"não calculado\" de zero" },
+        { "file": "apps/web/test/coverage.test.ts", "title": "num arquivo da versão 1, não dá por limpa uma regra que ainda não existia" },
+        { "file": "apps/web/test/lib.test.ts", "title": "contra um arquivo da versão 1, não chama de novo o que ele nem verificava" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "com varredura da versão 1, avisa uma vez do que está aberto, sem dizer que é novo" }
+      ]
+    },
+    {
+      "id": "REQ-HON-10",
+      "code": [
+        { "file": "apps/cli/src/commands/scan.ts", "symbol": "fails" },
+        { "file": "apps/cli/src/args.ts", "symbol": "refuseSwallowed" }
+      ],
+      "tests": [
+        { "file": "apps/cli/test/run.test.ts", "title": "--falhar-em reprova também pelo caminho de ataque" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "reprova com --falhar-em e avisa que faltou verificar" },
+        { "file": "apps/cli/test/run.test.ts", "title": "percebe a opção que o npm engoliu: o pipeline ficaria verde com perigo aberto" },
+        { "file": "apps/cli/test/run.test.ts", "title": "não sai com 0 sem ter feito o que foi pedido: %j" }
+      ]
+    },
+    {
+      "id": "REQ-PRI-01",
+      "code": [{ "file": "packages/notify/src/alerts.ts", "symbol": "buildAlert" }],
+      "tests": [
+        { "file": "packages/notify/test/alerts.test.ts", "title": "nenhum aviso traz texto da varredura: nem nome, IP, e-mail, detalhe ou etapa do caminho" },
+        { "file": "packages/notify/test/alerts.test.ts", "title": "usa o título do catálogo, não o que veio no arquivo" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "sem --anterior, avisa do que está aberto, sem dizer de qual projeto" }
+      ]
+    },
+    {
+      "id": "REQ-PRI-02",
+      "code": [
+        { "file": "apps/cli/src/args.ts", "symbol": "refuseSecrets" },
+        { "file": "apps/cli/src/channels.ts", "symbol": "deliverAlert" },
+        { "file": "packages/notify/src/errors.ts", "symbol": "NotifyDeliveryError" },
+        { "file": "apps/cli/src/channels.ts", "symbol": "readOptional" }
+      ],
+      "tests": [
+        { "file": "apps/cli/test/alerts.test.ts", "title": "recusa segredo na linha de comando e indica %s no lugar de %s" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "não repete na tela um segredo colado sem opção" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "não repete na tela um segredo mal copiado" },
+        { "file": "packages/notify/test/adapters.test.ts", "title": "quando o fetch os põe no próprio erro, como faz com URL ou cabeçalho que recusa" },
+        { "file": "packages/notify/test/adapters.test.ts", "title": "não segue redirecionamento, para não levar o segredo a outro endereço" },
+        { "file": "apps/cli/test/run.test.ts", "title": "não repete na tela o que foi digitado errado, que pode ser segredo: %j" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "recusa %s vazia: o padrão levaria o token ao servidor público" }
+      ]
+    },
+    {
+      "id": "REQ-PRI-03",
+      "code": [
+        { "file": "packages/notify/src/topic.ts", "symbol": "isWeakTopic" },
+        { "file": "packages/notify/src/settings.ts", "symbol": "serverSchema" },
+        { "file": "packages/notify/src/telegram.ts", "symbol": "createTelegramNotifier" }
+      ],
+      "tests": [
+        { "file": "packages/notify/test/adapters.test.ts", "title": "recusa tópico %s", "case": "óbvio para quem conhece a ferramenta" },
+        { "file": "packages/notify/test/adapters.test.ts", "title": "sugere um tópico sorteado que ela mesma aceita" },
+        { "file": "packages/notify/test/adapters.test.ts", "title": "recusa o servidor %j", "case": "http://ntfy.exemplo.com" },
+        { "file": "packages/notify/test/adapters.test.ts", "title": "aponta todos os campos errados de uma vez e recusa canal público" }
+      ]
+    },
+    {
+      "id": "REQ-PRI-04",
+      "code": [{ "file": "apps/cli/src/commands/scan.ts", "symbol": "deliverReport" }],
+      "tests": [
+        { "file": "apps/cli/test/run.test.ts", "title": "grava com permissão restrita e não sobrescreve" },
+        { "file": "apps/cli/test/run.test.ts", "title": "cria a pasta que falta, fechada para os outros" }
+      ]
+    },
+    {
+      "id": "REQ-PRI-05",
+      "code": [
+        { "file": "packages/provider-gcp/src/demo.ts", "symbol": "createDemoClient" },
+        { "file": ".github/workflows/ci.yml", "symbol": "gitleaks" }
+      ],
+      "tests": [
+        { "file": "packages/provider-gcp/test/demo.test.ts", "title": "só usa IP e e-mail reservados para exemplo" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-01",
+      "code": [
+        { "file": "packages/notify/src/alerts.ts", "symbol": "buildAlert" },
+        { "file": "packages/core/src/compare.ts", "symbol": "compareScans" }
+      ],
+      "tests": [
+        { "file": "packages/notify/test/alerts.test.ts", "title": "avisa: %s", "case": "falha crítica nova" },
+        { "file": "packages/notify/test/alerts.test.ts", "title": "avisa: %s", "case": "caminho novo sem achado grave novo" },
+        { "file": "packages/notify/test/alerts.test.ts", "title": "fica quieto: %s", "case": "surgiu só falha média ou baixa" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "mostra na tela, sem acordar ninguém, a mudança que não é grave" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "avisa do que já está grave, da mudança e da volta" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-02",
+      "code": [{ "file": "packages/core/src/compare.ts", "symbol": "isWorse" }],
+      "tests": [
+        { "file": "packages/core/test/compare.test.ts", "title": "o mesmo achado com mais coisa aberta piorou; com menos, não" },
+        { "file": "packages/core/test/compare.test.ts", "title": "o mesmo caminho com porta mais perigosa piorou" },
+        { "file": "packages/notify/test/alerts.test.ts", "title": "avisa quando abre mais coisa" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "avisa a piora de um bucket que passou de leitura para controle" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "bucket público que passa de escrita para leitura não é piora" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-03",
+      "code": [
+        { "file": "apps/cli/src/watch.ts", "symbol": "BLIND_AFTER" },
+        { "file": "packages/notify/src/alerts.ts", "symbol": "buildBlindAlert" },
+        { "file": "packages/notify/src/alerts.ts", "symbol": "buildStartAlert" }
+      ],
+      "tests": [
+        { "file": "apps/cli/test/watch.test.ts", "title": "espera cada vez mais, avisa uma vez que está cego e uma vez que voltou" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "conta que ficou cego mesmo se, sem internet, o primeiro aviso não saiu" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "segue vigiando, e avisa, se a permissão some depois" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "depois de começar sem enxergar, avisa do que achou, como prometeu" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "sai com falha, sem esperar, quando a primeira varredura esbarra em permissão" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-04",
+      "code": [
+        { "file": "apps/cli/src/deadline.ts", "symbol": "withDeadline" },
+        { "file": "packages/notify/src/alerts.ts", "symbol": "buildFailedScanAlert" }
+      ],
+      "tests": [
+        { "file": "apps/cli/test/alerts.test.ts", "title": "desiste de uma varredura que nunca termina" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "avisa que falhou, sem o motivo, e mantém o erro e o código" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "login travado conta como falha, e a tentativa seguinte começa de um cliente novo" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-05",
+      "code": [
+        { "file": "packages/notify/src/deliver.ts", "symbol": "deliver" },
+        { "file": "apps/cli/src/watch.ts", "symbol": "everythingDelivered" },
+        { "file": "apps/cli/src/exit.ts", "symbol": "undelivered" },
+        { "file": "apps/cli/src/main.ts", "symbol": "outputClosed" }
+      ],
+      "tests": [
+        { "file": "packages/notify/test/adapters.test.ts", "title": "tenta de novo depois de %s", "case": "queda de conexão" },
+        { "file": "packages/notify/test/adapters.test.ts", "title": "não confunde página de login de Wi-Fi com aviso entregue" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "refaz na rodada seguinte o aviso que não chegou" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "sai com o código do aviso quando algo ficou por entregar" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "entrega o relatório assim mesmo e sai com o código próprio" },
+        { "file": "apps/cli/test/main.test.ts", "title": "termina de entregar o aviso mesmo com a saída fechada, e sai com 3" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "avisos atrasados sobrevivem a um reinício" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "o arquivo leva a marca, e o aviso seguinte conta o que está aberto, sem dizer que é novo" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-06",
+      "code": [{ "file": "packages/notify/src/alerts.ts", "symbol": "asDemo" }],
+      "tests": [
+        { "file": "packages/notify/test/alerts.test.ts", "title": "marca a demonstração no título e no corpo" },
+        { "file": "apps/cli/test/alerts.test.ts", "title": "diz que é demonstração quando os dados são inventados" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "na demonstração, termina sozinho e avisa o problema e o conserto, sempre dizendo que é inventado" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-07",
+      "code": [
+        { "file": "packages/core/src/compare.ts", "symbol": "newOwner" },
+        { "file": "packages/notify/src/alerts.ts", "symbol": "ownerAlert" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/compare.test.ts", "title": "troca da única pessoa dona aparece, mesmo com gravidade baixa" },
+        { "file": "packages/notify/test/alerts.test.ts", "title": "é urgente mesmo com gravidade baixa, quando a dona antiga saiu, e não diz quem é" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "avisa quando o dono do projeto é trocado, sem dizer o nome no celular" },
+        { "file": "apps/cli/test/pace.test.ts", "title": "dono que entra e sai avisa em toda entrada" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-08",
+      "code": [{ "file": "apps/cli/src/memory.ts", "symbol": "openMemory" }],
+      "tests": [
+        { "file": "apps/cli/test/watch.test.ts", "title": "religado, não repete o que já contou, e percebe o que mudou enquanto esteve parado" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "guarda só para a pessoa, sem o segredo do canal nem os textos dos achados" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "não guarda e-mail, projeto, recurso nem IP que se leia, e ainda percebe a troca de dono, a piora e a volta da leitura" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "pasta aberta aos outros: fecha, não confia no que havia e recomeça" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "sem conseguir gravar, apaga a memória velha, que calaria a falha que reabrir, e tenta de novo a cada rodada" }
+      ]
+    },
+    {
+      "id": "REQ-AVI-09",
+      "code": [{ "file": "apps/cli/src/pace.ts", "symbol": "planAlerts" }],
+      "tests": [
+        { "file": "apps/cli/test/pace.test.ts", "title": "passa a ter um resumo por dia a partir da terceira volta" },
+        { "file": "apps/cli/test/pace.test.ts", "title": "não espera a piora de quem está oscilando e aberta" },
+        { "file": "apps/cli/test/pace.test.ts", "title": "do mesmo recurso, avisa no máximo uma vez por dia" },
+        { "file": "apps/cli/test/pace.test.ts", "title": "não segura a falha nova que chega junto" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "credencial vencida com reinício automático: um aviso por hora, e não um por reinício" }
+      ]
+    },
+    {
+      "id": "REQ-PAI-01",
+      "code": [
+        { "file": "apps/web/components/scan-upload.tsx", "symbol": "ScanUpload" },
+        { "file": "apps/web/next.config.ts", "symbol": "output" },
+        { "file": "apps/web/scripts/csp.mjs", "symbol": "withPolicy" }
+      ],
+      "tests": [
+        { "file": "e2e/panel.spec.ts", "title": "abrir e explorar um arquivo do disco não gera pedido de rede" },
+        { "file": "apps/web/test/csp.test.ts", "title": "não deixa a página falar com nenhum endereço" }
+      ]
+    },
+    {
+      "id": "REQ-PAI-02",
+      "code": [
+        { "file": "apps/web/lib/scan-file.ts", "symbol": "parseScan" },
+        { "file": "apps/web/lib/scan-file.ts", "symbol": "readScanFiles" }
+      ],
+      "tests": [
+        { "file": "apps/web/test/lib.test.ts", "title": "aceita o JSON gerado pela CLI" },
+        { "file": "apps/web/test/lib.test.ts", "title": "recusa %s", "case": "gravidade desconhecida" },
+        { "file": "apps/web/test/dashboard.test.tsx", "title": "explica o erro e mantém o painel quando o arquivo é inválido" },
+        { "file": "apps/web/test/arquivo-hostil.test.ts", "title": "título, controles e orientação vêm do catálogo, não do arquivo" },
+        { "file": "apps/web/test/arquivo-hostil.test.ts", "title": "recusa gravidade que a regra não tem, para cima ou para baixo" },
+        { "file": "apps/web/test/arquivo-hostil.test.ts", "title": "recusa regra desconhecida com uma mensagem que diz o que fazer" },
+        { "file": "apps/web/test/arquivo-hostil.test.ts", "title": "recusa %s", "case": "texto gigante" },
+        { "file": "apps/web/test/arquivo-hostil.test.ts", "title": "mostra o caractere escondido na tela e no texto copiado, sem quebrar a linha" },
+        { "file": "apps/web/test/arquivo-hostil.test.ts", "title": "não troca uma varredura por outra de mesmo scanId" },
+        { "file": "apps/web/test/large-scan.test.ts", "title": "recusa pelo tamanho antes de ler o conteúdo" },
+        { "file": "apps/web/test/large-scan.test.ts", "title": "com %s demais, diz que o limite é do painel e como ler tudo, sem chamar de alterado", "case": "achados" },
+        { "file": "apps/web/test/large-scan.test.ts", "title": "com %s demais, diz que o limite é do painel e como ler tudo, sem chamar de alterado", "case": "caminhos" },
+        { "file": "apps/web/test/large-scan.test.ts", "title": "abre com 10 mil achados e 8 mil caminhos, e ainda monta o plano" }
+      ]
+    },
+    {
+      "id": "REQ-PAI-03",
+      "code": [{ "file": "apps/web/components/read-warnings.tsx", "symbol": "ReadWarnings" }],
+      "tests": [
+        { "file": "apps/web/test/dashboard.test.tsx", "title": "mostra o que não pôde ser lido, para o silêncio não parecer ambiente limpo" }
+      ]
+    },
+    {
+      "id": "REQ-PAI-04",
+      "code": [{ "file": "apps/web/components/attack-map.tsx", "symbol": "AttackMap" }],
+      "tests": [
+        { "file": "apps/web/test/attack-map.test.tsx", "title": "mostra os passos em ordem, o impacto e o que interrompe" },
+        { "file": "apps/web/test/attack-map.test.tsx", "title": "conta o que falta e muda a sugestão" },
+        { "file": "apps/web/test/attack-map.test.tsx", "title": "desenha só os 8 mais graves, conta todos e avisa" }
+      ]
+    },
+    {
+      "id": "REQ-PAI-05",
+      "code": [{ "file": "apps/web/components/attack-map.tsx", "symbol": "AttackMap" }],
+      "tests": [
+        { "file": "apps/web/test/attack-map.test.tsx", "title": "entra no mapa por um ponto só e anda com as setas" },
+        { "file": "apps/web/test/attack-map.test.tsx", "title": "passa pelos caminhos de um ponto do mapa e avisa quem não vê o desenho" },
+        { "file": "apps/web/test/attack-map.test.tsx", "title": "leva o foco para o primeiro caminho novo ao mostrar mais" },
+        { "file": "e2e/panel.spec.ts", "title": "dá para simular, desfazer, trocar de data e buscar só com o teclado" }
+      ]
+    },
+    {
+      "id": "REQ-AWS-01",
+      "code": [
+        { "file": "packages/provider-aws/src/guard.ts", "symbol": "assertRead" },
+        { "file": "packages/provider-aws/src/operations.ts", "symbol": "OPERATIONS" }
+      ],
+      "tests": [
+        { "file": "packages/provider-aws/test/client.test.ts", "title": "%s passa pela trava e volta traduzida" },
+        { "file": "packages/provider-aws/test/client.test.ts", "title": "%s: %#" },
+        { "file": "packages/provider-aws/test/client.test.ts", "title": "a trava do login só abre o que dá credencial, e a da coleta continua sem abrir isso" },
+        { "file": "packages/provider-aws/test/client.test.ts", "title": "não manda a credencial para %s", "case": "outro endereço" },
+        { "file": "packages/provider-aws/test/collect.test.ts", "title": "a conta de teste usa todas as leituras da lista, e só elas" },
+        { "file": "packages/provider-aws/test/collect.test.ts", "title": "sem permissão em %s, a varredura para" }
+      ]
+    },
+    {
+      "id": "REQ-AWS-02",
+      "rules": ["SEN-AWS-001", "SEN-AWS-002", "SEN-AWS-003", "SEN-AWS-004", "SEN-AWS-005", "SEN-AWS-006", "SEN-AWS-007", "SEN-AWS-008", "SEN-AWS-009"],
+      "code": [
+        { "file": "packages/core/src/rules-aws.ts", "symbol": "awsRules" },
+        { "file": "packages/provider-aws/src/policy.ts", "symbol": "powersOf" },
+        { "file": "packages/provider-aws/src/principals.ts", "symbol": "mapGrants" }
+      ],
+      "tests": [
+        { "file": "packages/provider-aws/test/collect.test.ts", "title": "%s", "case": "raiz sem segunda etapa" },
+        { "file": "packages/provider-aws/test/policy.test.ts", "title": "grupo com gente é acusado uma vez, e não pessoa por pessoa" },
+        { "file": "packages/provider-aws/test/policy.test.ts", "title": "%s", "case": "só o IAM" },
+        { "file": "packages/provider-aws/test/policy.test.ts", "title": "qualquer conta: %s", "case": "Principal \"*\"" },
+        { "file": "packages/provider-aws/test/collect.test.ts", "title": "acusa só a chave ativa com mais de 90 dias" },
+        { "file": "packages/provider-aws/test/collect.test.ts", "title": "IMDSv1 com %s", "case": "optional" },
+        { "file": "packages/provider-aws/test/collect.test.ts", "title": "trilha %s", "case": "de uma região só" }
+      ]
+    },
+    {
+      "id": "REQ-AWS-03",
+      "code": [
+        { "file": "packages/provider-aws/src/policy.ts", "symbol": "decide" },
+        { "file": "packages/core/src/model.ts", "symbol": "undecided" }
+      ],
+      "tests": [
+        { "file": "packages/provider-aws/test/policy.test.ts", "title": "%s", "case": "condição na permissão" },
+        { "file": "packages/provider-aws/test/policy.test.ts", "title": "um poder menor certo não esconde o maior que ficou em dúvida" },
+        { "file": "packages/provider-aws/test/policy.test.ts", "title": "com condição, não dá para saber" },
+        { "file": "packages/core/test/aws.test.ts", "title": "acesso em dúvida nunca vira achado" },
+        { "file": "packages/provider-aws/test/undecided.test.ts", "title": "%s" },
+        { "file": "packages/provider-aws/test/undecided.test.ts", "title": "para uma pessoa, não tira o poder: %j" },
+        { "file": "apps/cli/test/aws.test.ts", "title": "--falhar-em reprova também a política que não deu para avaliar" }
+      ]
+    },
+    {
+      "id": "REQ-AWS-04",
+      "code": [
+        { "file": "packages/core/src/aws-text.ts", "symbol": "holdsAwsResource" },
+        { "file": "packages/provider-aws/src/collect.ts", "symbol": "awsRegionId" }
+      ],
+      "tests": [
+        { "file": "packages/provider-aws/test/collect.test.ts", "title": "a que fica de fora aparece como não verificada" },
+        { "file": "packages/core/test/aws.test.ts", "title": "o que sumiu dela não foi corrigido; o que vale para a conta inteira, sim" },
+        { "file": "apps/cli/test/aws.test.ts", "title": "--falhar-em reprova pelo achado e também pela região que ficou de fora" }
+      ]
+    },
+    {
+      "id": "REQ-AWS-05",
+      "code": [
+        { "file": "packages/core/src/attack-paths.ts", "symbol": "ownReach" },
+        { "file": "packages/core/src/paths.ts", "symbol": "pathsAfterFixes" }
+      ],
+      "tests": [
+        { "file": "packages/provider-aws/test/simulation.test.ts", "title": "em contas sorteadas, com qualquer conjunto de consertos, %s" },
+        { "file": "packages/provider-aws/test/simulation.test.ts", "title": "com outra política em dúvida, corrigir a identidade não aparece como solução" }
+      ]
+    },
+    {
+      "id": "REQ-AWS-06",
+      "code": [
+        { "file": "packages/provider-aws/src/client.ts", "symbol": "explain" }
+      ],
+      "tests": [
+        { "file": "packages/provider-aws/test/client.test.ts", "title": "credencial, %s: ajuda sem repetir o erro original" },
+        { "file": "packages/provider-aws/test/client.test.ts", "title": "esconde o que parece token ou mensagem cifrada" }
+      ]
+    },
+    {
+      "id": "REQ-AWS-07",
+      "code": [
+        { "file": "packages/core/src/remediation-aws.ts", "symbol": "awsRemediationForFinding" },
+        { "file": "apps/web/lib/cloud.ts", "symbol": "cloudOf" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/aws.test.ts", "title": "valor hostil %# vira marcador, em todo campo e regra" },
+        { "file": "packages/core/test/aws.test.ts", "title": "nunca mistura as nuvens: o conserto de uma não aparece no achado da outra" },
+        { "file": "apps/web/test/aws.test.tsx", "title": "na AWS, nada fala do Google Cloud nem de projeto" }
+      ]
+    },
+    {
+      "id": "REQ-LEI-01",
+      "code": [
+        { "file": "packages/provider-gcp/src/collect.ts", "symbol": "collectGcpInventory" },
+        { "file": "packages/provider-gcp/src/client.ts", "symbol": "createGcpClient" },
+        { "file": "packages/provider-gcp/src/client.ts", "symbol": "assertRead" }
+      ],
+      "tests": [
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "a coleta inteira só faz consultas de leitura" },
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "o cliente recusa, antes do login, o que não é uma das duas consultas: %s %s" }
+      ]
+    },
+    {
+      "id": "REQ-LEI-02",
+      "code": [{ "file": "packages/provider-gcp/src/collect.ts", "symbol": "isValidProjectId" }],
+      "tests": [
+        { "file": "packages/provider-gcp/test/collect.test.ts", "title": "recusa ID que alteraria a URL da API" }
+      ]
+    },
+    {
+      "id": "REQ-LEI-03",
+      "code": [
+        { "file": "apps/cli/src/terminal.ts", "symbol": "clean" },
+        { "file": "apps/cli/src/terminal.ts", "symbol": "safeIo" }
+      ],
+      "tests": [
+        { "file": "apps/cli/test/format.test.ts", "title": "remove sequências de controle do terminal vindas da nuvem" },
+        { "file": "apps/cli/test/watch.test.ts", "title": "resume em uma linha limpa a página de erro que vier no lugar da mensagem" },
+        { "file": "apps/cli/test/format.test.ts", "title": "nem a tela nem o JSON recebem caractere de controle ou invisível, e o valor do JSON não muda" },
+        { "file": "apps/cli/test/run.test.ts", "title": "erro vindo de fora não limpa a tela nem forja uma linha nossa" }
+      ]
+    },
+    {
+      "id": "REQ-LEI-04",
+      "code": [
+        { "file": "packages/core/src/remediation.ts", "symbol": "remediationFor" },
+        { "file": "apps/web/components/ready-fix.tsx", "symbol": "ReadyFix" }
+      ],
+      "tests": [
+        { "file": "packages/core/test/remediation.test.ts", "title": "%s troca todo valor fora do formato por marcador" },
+        { "file": "packages/core/test/remediation.test.ts", "title": "no shell, qualquer texto chega inteiro e nada é executado" },
+        { "file": "packages/core/test/remediation.test.ts", "title": "em HCL, neutraliza aspas, quebra de linha e modelos" },
+        { "file": "packages/core/test/remediation.test.ts", "title": "arquivo adulterado não passa texto hostil adiante" },
+        { "file": "apps/web/test/ready-fix.test.tsx", "title": "mostra o aviso geral, o sinal de invasão e o risco antes do primeiro comando" },
+        { "file": "apps/web/test/ready-fix.test.tsx", "title": "está em cada achado da lista" }
+      ]
+    }
+  ]
+}
