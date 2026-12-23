@@ -1,6 +1,7 @@
 {
   "name": "@sentinela/cli",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
   "bin": {
@@ -8,6 +9,9 @@
   },
   "dependencies": {
     "@sentinela/core": "0.1.0",
-    "@sentinela/provider-gcp": "0.1.0"
+    "@sentinela/notify": "0.1.0",
+    "@sentinela/provider-aws": "0.1.0",
+    "@sentinela/provider-gcp": "0.1.0",
+    "zod": "^4.6.7"
   }
 }

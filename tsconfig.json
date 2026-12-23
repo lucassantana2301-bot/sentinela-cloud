@@ -3,6 +3,8 @@
   "references": [
     { "path": "packages/core" },
     { "path": "packages/provider-gcp" },
+    { "path": "packages/provider-aws" },
+    { "path": "packages/notify" },
     { "path": "apps/cli" }
   ]
 }
