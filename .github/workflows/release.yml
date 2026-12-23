@@ -1,0 +1,141 @@
+name: Versão
+
+# Só prepara um rascunho. Quem publica é uma pessoa, na página de versões.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+concurrency:
+  group: versao-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # O que uma versão contém. Um arquivo a mais ou a menos no artefato interrompe tudo.
+  FILES: LICENSE NOTICE SHA256SUMS sentinela-painel.cdx.json sentinela-painel.zip sentinela.cdx.json sentinela.mjs
+
+jobs:
+  conferir:
+    name: Conferir
+    permissions:
+      contents: read
+    # O "$/" que o zizmor sugere ainda não é aceito pelo actionlint. Aqui os dois apontam para o mesmo commit.
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
+
+  montar:
+    name: Montar
+    needs: conferir
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Sem cache em todo o fluxo: um cache envenenado entraria na versão.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: A tag é a versão do código, e o commit está em main
+        run: |
+          node scripts/release/check-tag.mjs "$GITHUB_REF_NAME"
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo '::error::O commit desta tag não está em main.'
+            exit 1
+          fi
+      - run: npm ci --ignore-scripts
+      - run: npm run release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: versao
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  assinar:
+    name: Assinar
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Não baixa o código nem roda npm: quem pode assinar só lê arquivos prontos.
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: versao
+          path: versao
+      - name: Só os arquivos esperados, e inteiros
+        working-directory: versao
+        run: |
+          diff <(tr ' ' '\n' <<< "$FILES" | LC_ALL=C sort) <(find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort)
+          sha256sum --check --strict SHA256SUMS
+      - id: assinatura
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: versao/*
+      - name: Guardar a procedência com o nome que o conferidor espera
+        env:
+          BUNDLE: ${{ steps.assinatura.outputs.bundle-path }}
+        run: cp "$BUNDLE" sentinela.intoto.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: procedencia
+          path: sentinela.intoto.jsonl
+          if-no-files-found: error
+          retention-days: 7
+
+  rascunho:
+    name: Criar o rascunho
+    needs: assinar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Pode escrever no repositório: por isso não baixa o código nem roda nada dele.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: versao
+          path: versao
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: procedencia
+          path: procedencia
+      - name: Conferir os arquivos e a origem
+        working-directory: versao
+        run: |
+          diff <(tr ' ' '\n' <<< "$FILES" | LC_ALL=C sort) <(find . -mindepth 1 -printf '%P\n' | LC_ALL=C sort)
+          sha256sum --check --strict SHA256SUMS
+          gh attestation verify SHA256SUMS \
+            --bundle ../procedencia/sentinela.intoto.jsonl \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --source-ref "$GITHUB_REF" \
+            --source-digest "$GITHUB_SHA" \
+            --deny-self-hosted-runners
+      - name: Criar o rascunho, se a versão ainda não existe
+        working-directory: versao
+        env:
+          NOTES: 'Para conferir se os arquivos chegaram inteiros e se vieram deste repositório: `node scripts/verificar-release.mjs <pasta>`.'
+        run: |
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+          if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$existing"; then
+            echo "::error::A versão $GITHUB_REF_NAME já existe, publicada ou em rascunho."
+            exit 1
+          fi
+          read -ra files <<< "$FILES"
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" ../procedencia/sentinela.intoto.jsonl \
+            --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Sentinela Cloud $GITHUB_REF_NAME" \
+            --notes "$NOTES"

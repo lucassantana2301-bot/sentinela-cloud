@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "mutate": [
+    "packages/core/src/**/*.ts"
+  ],
+  "ignorePatterns": [
+    "/apps",
+    "/packages/notify",
+    "/packages/provider-gcp",
+    "/infra",
+    "/e2e",
+    "/release",
+    "/.github",
+    "**/dist"
+  ],
+  "reporters": [
+    "clear-text",
+    "progress-append-only",
+    "html",
+    "json"
+  ],
+  "htmlReporter": {
+    "fileName": "dist/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "dist/mutation/mutation.json"
+  },
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": null
+  },
+  "tempDirName": "dist/.stryker-tmp",
+  "timeoutMS": 30000
+}

@@ -1,0 +1,10 @@
+{
+  "name": "sentinela-mutation",
+  "private": true,
+  "description": "Teste de mutação do núcleo. Fica à parte para que as dependências dele não entrem no lockfile do produto.",
+  "type": "module",
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1"
+  }
+}
