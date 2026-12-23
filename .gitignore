@@ -27,3 +27,33 @@ achados*.json
 *.tfvars
 !*.tfvars.example
 crash.log
+
+# Varredura salva com outro nome, e saída de outros scanners
+*varredura*.json
+*achados*.json
+resultado*.json
+relatorio*.json
+/*.json
+!/package.json
+!/package-lock.json
+!/tsconfig*.json
+!/bigquery/varreduras.schema.json
+/output/
+prowler-output*
+
+# Segredos em outros formatos
+.npmrc
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+topico*.txt
+*.log
+nohup.out
+.claude/settings.local.json
+
+# Plano do Terraform guarda valores em claro
+*.tfplan
+tfplan
+plan.out
