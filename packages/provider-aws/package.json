@@ -1,0 +1,27 @@
+{
+  "name": "@sentinela/provider-aws",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudtrail": "^3.1190.0",
+    "@aws-sdk/client-ec2": "^3.1190.0",
+    "@aws-sdk/client-iam": "^3.1190.0",
+    "@aws-sdk/client-rds": "^3.1190.0",
+    "@aws-sdk/client-s3": "^3.1190.0",
+    "@aws-sdk/client-s3-control": "^3.1190.0",
+    "@aws-sdk/client-sts": "^3.1190.0",
+    "@aws-sdk/credential-provider-node": "^3.973.0",
+    "@sentinela/core": "0.1.0",
+    "@smithy/node-http-handler": "^4.14.2",
+    "@smithy/types": "^4.21.0",
+    "zod": "^4.6.7"
+  }
+}
