@@ -5,7 +5,7 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 const hashesOf = (html, tag) => {
-  const inline = html.matchAll(new RegExp(`<${tag}(?![^>]*\\ssrc=)[^>]*>([\\s\\S]*?)</${tag}>`, 'g'));
+  const inline = html.matchAll(new RegExp(`<${tag}(?![^>]*\\ssrc=)[^>]*>([\\s\\S]*?)</${tag}[^>]*>`, 'gi'));
   return [...new Set([...inline].map(([, code]) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`))];
 };
 

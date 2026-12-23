@@ -15,6 +15,11 @@ describe('política de segurança da página', () => {
     expect(policy).not.toContain('unsafe-eval');
   });
 
+  it('reconhece a etiqueta em qualquer forma que o navegador aceite', () => {
+    const policy = policyOf(withPolicy('<html><head></head><body><SCRIPT>let b = 2;</SCRIPT ><script>let c = 3;</script\n></body></html>'));
+    expect(policy).toContain(`script-src 'self' ${hash('let b = 2;')} ${hash('let c = 3;')};`);
+  });
+
   it('não deixa a página falar com nenhum endereço', () => {
     expect(policyOf(withPolicy(PAGE))).toMatch(/^default-src 'none'.*connect-src 'none'.*form-action 'none'/);
   });

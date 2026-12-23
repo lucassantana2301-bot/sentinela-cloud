@@ -1,6 +1,8 @@
 import { createHmac, randomBytes, randomUUID, scryptSync } from 'node:crypto';
 import type { Stats } from 'node:fs';
-import { chmod, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import type { FileHandle } from 'node:fs/promises';
+import { chmod, mkdir, open, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import type { ScanResult } from '@sentinela/core';
 import { OWNER_MARK, RULE_CATALOG, SEVERITIES } from '@sentinela/core';
@@ -140,12 +142,9 @@ function withoutHome(folder: string, { HOME: home = '' }: Host['env']): string {
 
 async function load(folder: string, file: string, scope: string): Promise<SavedState | undefined> {
   const wasExposed = await secureFolder(folder);
-  const info = await statOf(file);
-  if (info === undefined) return undefined;
-  // Ler um FIFO esperaria para sempre.
-  if (!info.isFile() || info.size > MAX_BYTES) throw new UnusableMemoryError('o arquivo não é o que o vigia gravou');
-  if (wasExposed || isWritableByOthers(info)) throw new UnusableMemoryError('outros usuários do computador podiam mudar o arquivo');
-  const parsed = memorySchema.safeParse(parseJson(await readText(file)));
+  const text = await readChecked(file, wasExposed);
+  if (text === undefined) return undefined;
+  const parsed = memorySchema.safeParse(parseJson(text));
   if (!parsed.success || parsed.data.scope !== digestWith(parsed.data.salt)(scope)) throw new UnusableMemoryError('o arquivo está estragado');
   // Com regras a mais ou a menos, o que só a versão nova enxerga pareceria ter surgido agora.
   if (parsed.data.rules.join() !== RULES.join()) throw new UnusableMemoryError('ela é de outra versão do Sentinela');
@@ -177,18 +176,39 @@ async function statOf(path: string): Promise<Stats | undefined> {
   try {
     return await stat(path);
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return undefined;
+    if (isMissing(error)) return undefined;
     throw new UnusableMemoryError('não consegui abrir a pasta ou o arquivo', { cause: error });
   }
 }
 
-async function readText(file: string): Promise<string> {
+/** Confere e lê o mesmo arquivo aberto: entre conferir pelo nome e ler pelo nome, alguém poderia trocá-lo. */
+async function readChecked(file: string, wasExposed: boolean): Promise<string | undefined> {
+  const handle = await openToRead(file);
+  if (handle === undefined) return undefined;
   try {
-    return await readFile(file, 'utf8');
+    const info = await handle.stat();
+    if (!info.isFile() || info.size > MAX_BYTES) throw new UnusableMemoryError('o arquivo não é o que o vigia gravou');
+    if (wasExposed || isWritableByOthers(info)) throw new UnusableMemoryError('outros usuários do computador podiam mudar o arquivo');
+    return await handle.readFile('utf8');
   } catch (error) {
+    if (error instanceof UnusableMemoryError) throw error;
     throw new UnusableMemoryError('não consegui ler o arquivo', { cause: error });
+  } finally {
+    await handle.close();
   }
 }
+
+/** Sem O_NONBLOCK, abrir um FIFO esperaria para sempre. */
+async function openToRead(path: string): Promise<FileHandle | undefined> {
+  try {
+    return await open(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
+  } catch (error) {
+    if (isMissing(error)) return undefined;
+    throw new UnusableMemoryError('não consegui abrir a pasta ou o arquivo', { cause: error });
+  }
+}
+
+const isMissing = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
 function parseJson(text: string): unknown {
   try {

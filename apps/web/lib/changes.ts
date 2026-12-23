@@ -97,7 +97,7 @@ function worse({ before, after }: Change<Finding>): ChangeItem {
 }
 
 /** Uma concessão chega como "membro|papel". */
-const readable = (part: string): string => part.replace('|', ' com ');
+const readable = (part: string): string => part.replaceAll('|', ' com ');
 
 function describeFindings({ findings: { opened, worsened, fixed, seenAgain, unverified } }: ScanComparison): string {
   const parts = [
