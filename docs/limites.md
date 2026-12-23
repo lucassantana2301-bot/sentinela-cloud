@@ -183,8 +183,11 @@ verificado: reprova o `--falhar-em`, e um achado que some por causa disso não a
 
 ## O que ainda não foi provado
 
-- A versão 2 **ainda não foi testada numa conta real do Google**. Os testes usam respostas montadas à mão.
-- Os comandos de conserto, as consultas do BigQuery e as de [deteccao.md](deteccao.md) também não foram executados numa conta real.
+- **A varredura rodou uma vez numa conta real do Google**, em 23/12/2026, pelo Cloud Shell, com a credencial de quem é dono do projeto.
+  O projeto era quase vazio: vieram dois achados, os dois corretos (registro de acesso a dados incompleto e uma pessoa dona), e nota 95.
+- **Máquinas, firewall, buckets, bancos, chaves e caminhos de ataque** ainda não foram vistos numa conta real, nem projetos grandes ou
+  só com os três papéis de leitura. Nesses casos, a prova são respostas montadas à mão.
+- Os comandos de conserto, as consultas do BigQuery e as de [deteccao.md](deteccao.md) nunca foram executados numa conta real.
 - **Painel idêntico a cada montagem.** O programa sai igual byte a byte. O painel saiu igual em todas as montagens feitas à mão, mas
   diferiu uma vez no GitHub, e a causa não foi achada. A conferência compara duas montagens e mostra o arquivo que mudar.
 - Os poderes de cada papel do Google vêm de resumo de busca da documentação oficial.

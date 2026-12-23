@@ -5,7 +5,8 @@ O código só faz consultas: não altera nada no projeto verificado.
 
 É para quem cuida de um projeto pequeno, ou está começando em segurança, e quer entender cada falha antes de mexer.
 
-> **Ainda não foi testado numa conta real do Google.** Os testes usam respostas montadas à mão. Veja os [limites](#limites).
+> **Em conta real, só um teste até agora.** Em 23/12/2026 a varredura rodou do começo ao fim num projeto real do Google quase vazio.
+> Máquinas, redes, buckets e bancos só foram testados com respostas montadas à mão. Veja os [limites](#limites).
 
 **[Teste no navegador, sem instalar nada](https://lucassantana2301-bot.github.io/sentinela-cloud/)**: a demonstração usa uma loja inventada.
 
@@ -283,7 +284,8 @@ O Google ainda permite recuperar a tabela por alguns dias. Apague também os arq
 
 **Um relatório sem falhas não prova que o projeto está seguro.**
 
-- **Sem prova em conta real.** Nem a varredura, nem os comandos de conserto, nem as consultas do BigQuery.
+- **Pouca prova em conta real.** A varredura rodou uma vez, num projeto quase vazio. Os comandos de conserto e as consultas do
+  BigQuery, nunca.
 - **Um projeto por vez.** Fora do Google Cloud, só a AWS, em fase experimental. Papéis herdados de pasta ou organização não aparecem.
 - **Alguns serviços.** Lê permissões do projeto, máquinas virtuais, firewall da VPC, buckets, Cloud SQL e chaves de conta de
   serviço. Cloud Run, GKE, BigQuery e os demais ficam de fora.
