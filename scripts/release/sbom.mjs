@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 /**
  * Lista de componentes (CycloneDX) de um pacote do repositório, gerada pelo npm a partir do lockfile.
@@ -28,9 +29,13 @@ export function sbomOf(workspace, { version, date }) {
   };
 }
 
-/** Pastas dos pacotes de terceiros da lista. */
+/** Pastas dos pacotes de terceiros da lista. Saem do lockfile: o npm 11 deixou de dizer a pasta de cada um. */
 export function foldersIn({ components }) {
-  return components.map((component) => propertyOf(component, 'path')).filter((path) => path.includes('node_modules/'));
+  const listed = new Set(components.map(({ name, version }) => `${name}@${version}`));
+  const { packages } = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  return Object.entries(packages)
+    .filter(([path, { name, version, link }]) => path.includes('node_modules/') && link !== true && listed.has(`${name ?? path.split('node_modules/').at(-1)}@${version}`))
+    .map(([path]) => path);
 }
 
 function propertyOf({ properties = [] }, key) {
